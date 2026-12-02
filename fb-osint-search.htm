@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>FB-OSINT — Facebook Investigative Search Builder</title>
+<title>OSINT Search — Facebook &amp; Twitter/X Investigative Search Builder</title>
 <style>
   :root {
     --bg: #f6f8fb;
@@ -1349,7 +1349,7 @@
     border: none;
     background: transparent;
     color: var(--text-2);
-    padding: 10px 12px;
+    padding: 10px 9px;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
@@ -1493,21 +1493,279 @@
     background: var(--surface);
     color: var(--text-2);
   }
+
+  /* =====================================================
+     PLATFORM SWITCHER & TWITTER / X ADVANCED SEARCH
+     ===================================================== */
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .platform-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  .platform-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 4px 11px;
+    border-radius: 5px;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .platform-btn:hover { color: var(--text); }
+
+  .platform-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .query-preview-bar {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .query-preview-text {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .query-preview-empty {
+    color: #94a3b8;
+    font-style: italic;
+  }
+
+  .query-preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .op-counter {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .op-counter.is-warn {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+  }
+
+  /* Tri-state filter pills (Off / Include / Exclude) */
+  .tri-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+    user-select: none;
+  }
+
+  .tri-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .tri-pill .tri-sign {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0.7;
+  }
+
+  .tri-pill.is-include {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .tri-pill.is-include .tri-sign { opacity: 1; }
+
+  .tri-pill.is-exclude {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  .tri-pill.is-exclude .tri-sign { opacity: 1; }
+
+  .tw-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+
+  .tw-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  @media (max-width: 700px) {
+    .tw-grid-2, .tw-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .tw-subhead {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+    margin: 12px 0 6px;
+  }
+
+  .tw-subhead:first-child { margin-top: 0; }
+
+  .tw-legend {
+    font-size: 11.5px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .input-prefix-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .neg-toggle {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    padding: 7px 9px;
+    border-radius: var(--radius-xs);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.12s ease;
+  }
+
+  .neg-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .neg-toggle.is-neg {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .eng-row {
+    display: grid;
+    grid-template-columns: 78px 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .eng-row:last-child { margin-bottom: 0; }
+
+  .eng-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .snowflake-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 10px;
+  }
+
+  .tw-time-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: var(--radius-xs);
+    margin-bottom: 12px;
+  }
+
+  .tw-time-tabs .mode-tab {
+    flex: 1;
+    min-width: 78px;
+    padding: 6px 8px;
+  }
+
+  .preset-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand-title">
-      FB-OSINT
-      <span class="offline-dot" title="100% client-side — zero network calls or external dependencies">Offline</span>
+    <div class="brand-group">
+      <div class="brand-title">
+        <span id="brand-name">FB-OSINT</span>
+        <span class="offline-dot" title="100% client-side — zero network calls or external dependencies">Offline</span>
+      </div>
+      <div class="platform-switch" role="tablist" aria-label="Search Platform">
+        <button type="button" class="platform-btn active" role="tab" data-platform="facebook" aria-selected="true">Facebook</button>
+        <button type="button" class="platform-btn" role="tab" data-platform="twitter" aria-selected="false">X / Twitter</button>
+      </div>
     </div>
     <nav class="nav-actions" aria-label="Tools">
       <button type="button" class="nav-btn" data-open-drawer="entities">
         Saved IDs <span class="count-pill" id="nav-ent-count">0</span>
       </button>
       <button type="button" class="nav-btn" data-open-drawer="decoder">Decode URL</button>
+      <button type="button" class="nav-btn" data-open-drawer="uid" id="nav-uid-btn">Snowflake</button>
       <button type="button" class="nav-btn" data-open-drawer="log">
         Audit Log <span class="count-pill" id="nav-log-count">0</span>
       </button>
@@ -1521,10 +1779,17 @@
   <!-- HERO SEARCH CARD -->
   <section class="hero-card" aria-label="Search Query">
     <div class="endpoint-bar">
-      <div class="ep-pills" role="tablist" aria-label="Search Type">
+      <div class="ep-pills" id="fb-ep-pills" role="tablist" aria-label="Facebook Search Type">
         <button type="button" class="ep-pill active" role="tab" data-endpoint="top" aria-selected="true">Posts</button>
         <button type="button" class="ep-pill" role="tab" data-endpoint="videos" aria-selected="false">Videos</button>
         <button type="button" class="ep-pill" role="tab" data-endpoint="places" aria-selected="false">Places</button>
+      </div>
+      <div class="ep-pills hidden" id="tw-ep-pills" role="tablist" aria-label="Twitter Search Tab">
+        <button type="button" class="ep-pill active" role="tab" data-tw-tab="top" aria-selected="true">Top</button>
+        <button type="button" class="ep-pill" role="tab" data-tw-tab="live" aria-selected="false">Latest</button>
+        <button type="button" class="ep-pill" role="tab" data-tw-tab="user" aria-selected="false">People</button>
+        <button type="button" class="ep-pill" role="tab" data-tw-tab="image" aria-selected="false">Photos</button>
+        <button type="button" class="ep-pill" role="tab" data-tw-tab="video" aria-selected="false">Videos</button>
       </div>
       <span class="ep-path-hint" id="ep-path-hint">/search/top</span>
     </div>
@@ -1548,10 +1813,19 @@
         <button type="button" class="btn" id="btn-copy-url" title="Copy generated search URL">Copy URL</button>
       </div>
 
+      <!-- Twitter Live Assembled Query Bar -->
+      <div class="query-preview-bar hidden" id="tw-query-bar">
+        <div class="query-preview-text" id="tw-query-preview"><span class="query-preview-empty">Enter keywords or select operators below to build a Twitter/X query…</span></div>
+        <div class="query-preview-meta">
+          <span class="op-counter" id="tw-op-counter" title="Twitter/X supports up to ~22-23 operators per query">0 ops</span>
+          <button type="button" class="btn btn-sm" id="btn-copy-tw-query" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">Copy Query</button>
+        </div>
+      </div>
+
       <div class="summary-strip">
         <div class="chips-wrap" id="active-chips"></div>
         <div class="row-gap">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-log-query" title="Save to Audit Log without opening Facebook">Save to Log</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-log-query" title="Save to Audit Log without opening search">Save to Log</button>
           <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-reset-all">Reset All</button>
         </div>
       </div>
@@ -1570,36 +1844,67 @@
       <span id="inspector-chevron">▾</span>
     </button>
     <div class="inspector-body hidden" id="inspector-body">
-      <div class="inspector-bar">
-        <div class="row-gap">
-          <span style="font-size:12px; font-weight:600; color:var(--text-2);">Encoding Format:</span>
-          <div class="mode-tabs" style="grid-template-columns:auto auto; width:auto;">
-            <button type="button" class="mode-tab active" data-urlformat="modern" style="padding:4px 10px;">Modern (:0)</button>
-            <button type="button" class="mode-tab" data-urlformat="legacy" style="padding:4px 10px;">Legacy (2019 PDF)</button>
+      <!-- Facebook Inspector Controls -->
+      <div id="fb-inspector-pane">
+        <div class="inspector-bar">
+          <div class="row-gap">
+            <span style="font-size:12px; font-weight:600; color:var(--text-2);">Encoding Format:</span>
+            <div class="mode-tabs" style="grid-template-columns:auto auto; width:auto;">
+              <button type="button" class="mode-tab active" data-urlformat="modern" style="padding:4px 10px;">Modern (:0)</button>
+              <button type="button" class="mode-tab" data-urlformat="legacy" style="padding:4px 10px;">Legacy (2019 PDF)</button>
+            </div>
           </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2); cursor:pointer;">
+            <input type="checkbox" id="chk-pretty-json"> Pretty-print JSON preview
+          </label>
         </div>
-        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2); cursor:pointer;">
-          <input type="checkbox" id="chk-pretty-json"> Pretty-print JSON preview
-        </label>
+
+        <div class="code-label-row">
+          <span>Full Search URL</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-url-2">Copy</button>
+        </div>
+        <div class="code-box" id="out-url"></div>
+
+        <div class="code-label-row">
+          <span>Filter JSON</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json">Copy Compact</button>
+        </div>
+        <div class="code-box" id="out-json">{}</div>
+
+        <div class="code-label-row">
+          <span id="b64-label">Base64 Payload</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-b64">Copy</button>
+        </div>
+        <div class="code-box" id="out-b64">(no filters)</div>
       </div>
 
-      <div class="code-label-row">
-        <span>Full Search URL</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-url-2">Copy</button>
-      </div>
-      <div class="code-box" id="out-url"></div>
+      <!-- Twitter Inspector Controls -->
+      <div id="tw-inspector-pane" class="hidden">
+        <div class="inspector-bar">
+          <div class="row-gap">
+            <span style="font-size:12px; font-weight:600; color:var(--text-2);">Host Domain:</span>
+            <div class="mode-tabs" style="grid-template-columns:auto auto; width:auto;">
+              <button type="button" class="mode-tab active" data-twhost="x.com" style="padding:4px 10px;">x.com</button>
+              <button type="button" class="mode-tab" data-twhost="twitter.com" style="padding:4px 10px;">twitter.com</button>
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2); cursor:pointer;" title="Use exclude:X instead of -filter:X for negated filters">
+            <input type="checkbox" id="chk-tw-exclude-alias"> Use <code>exclude:</code> alias instead of <code>-filter:</code>
+          </label>
+        </div>
 
-      <div class="code-label-row">
-        <span>Filter JSON</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json">Copy Compact</button>
-      </div>
-      <div class="code-box" id="out-json">{}</div>
+        <div class="code-label-row">
+          <span>Full Search URL</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-tw-url-2">Copy</button>
+        </div>
+        <div class="code-box" id="out-tw-url"></div>
 
-      <div class="code-label-row">
-        <span id="b64-label">Base64 Payload</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-b64">Copy</button>
+        <div class="code-label-row">
+          <span>Raw Search Query</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-tw-query-2">Copy</button>
+        </div>
+        <div class="code-box" id="out-tw-query">(empty query)</div>
       </div>
-      <div class="code-box" id="out-b64">(no filters)</div>
     </div>
   </section>
 </main>
@@ -1631,30 +1936,37 @@
   <div class="drawer-tabs">
     <button type="button" class="drawer-tab active" data-dtab="entities">Saved IDs</button>
     <button type="button" class="drawer-tab" data-dtab="decoder">Decode URL</button>
-    <button type="button" class="drawer-tab" data-dtab="uid">UID Extractor</button>
+    <button type="button" class="drawer-tab" data-dtab="uid">IDs &amp; Snowflake</button>
     <button type="button" class="drawer-tab" data-dtab="log">Audit Log</button>
     <button type="button" class="drawer-tab" data-dtab="guide">Guide</button>
   </div>
   <div class="drawer-content">
     <!-- Saved IDs -->
     <div class="dpanel" id="dpanel-entities">
-      <p class="hint-muted" style="margin-top:0;">Bookmark numeric Facebook IDs locally for 1-click reuse directly inside filter cards.</p>
+      <p class="hint-muted" style="margin-top:0;">Bookmark Facebook numeric IDs and Twitter/X handles, lists, or Place IDs locally for 1-click reuse directly inside filter cards.</p>
       <div class="stack-sm" style="margin-bottom:14px;">
         <div>
           <label class="field-label" for="ent-label">Name / Label</label>
-          <input type="text" class="field-input" id="ent-label" placeholder="e.g. Rakhine State, Local News Page">
+          <input type="text" class="field-input" id="ent-label" placeholder="e.g. Rakhine State, NASA Astronauts, @Reuters">
         </div>
         <div class="row-gap">
           <div style="flex:1; min-width:140px;">
-            <label class="field-label" for="ent-id">Numeric ID (or paste FB URL)</label>
-            <input type="text" class="field-input mono" id="ent-id" placeholder="e.g. 106423786059675">
+            <label class="field-label" for="ent-id">ID / Handle / Slug (or paste URL)</label>
+            <input type="text" class="field-input mono" id="ent-id" placeholder="e.g. 106423786059675 or nasa">
           </div>
-          <div style="width:135px;">
+          <div style="width:148px;">
             <label class="field-label" for="ent-type">Category</label>
             <select class="field-select" id="ent-type">
-              <option value="location">Location</option>
-              <option value="author">Page / User</option>
-              <option value="group">Group</option>
+              <optgroup label="Facebook">
+                <option value="location">FB Location</option>
+                <option value="author">FB Page / User</option>
+                <option value="group">FB Group</option>
+              </optgroup>
+              <optgroup label="X / Twitter">
+                <option value="tw_user">X Handle</option>
+                <option value="tw_list">X List</option>
+                <option value="tw_place">X Place ID</option>
+              </optgroup>
             </select>
           </div>
         </div>
@@ -1670,11 +1982,11 @@
       <div id="entity-list"></div>
     </div>
 
-    <!-- URL / Base64 Decoder -->
+    <!-- URL / Query Decoder -->
     <div class="dpanel hidden" id="dpanel-decoder">
-      <p class="hint-muted" style="margin-top:0;">Paste any Facebook search URL or Base64 <code>filters=</code> string to inspect its JSON or load it into the builder.</p>
+      <p class="hint-muted" style="margin-top:0;">Paste any Facebook search URL (or Base64 <code>filters=</code>) <strong>or</strong> Twitter/X search URL (or raw query string) to inspect and load it into the builder.</p>
       <div class="stack-sm">
-        <textarea class="field-textarea mono" id="decoder-input" rows="4" placeholder="https://www.facebook.com/search/top?q=...&filters=eyJ..."></textarea>
+        <textarea class="field-textarea mono" id="decoder-input" rows="4" placeholder="https://www.facebook.com/search/top?q=...&#10;or https://x.com/search?q=from%3ANASA+filter%3Aimages&amp;f=live"></textarea>
         <div class="row-gap">
           <button type="button" class="btn btn-primary btn-sm" id="btn-decode-load">Decode &amp; Load</button>
           <button type="button" class="btn btn-sm" id="btn-decode-only">Inspect Only</button>
@@ -1686,16 +1998,49 @@
       </div>
     </div>
 
-    <!-- UID Extractor -->
+    <!-- UID Extractor & Snowflake Converter -->
     <div class="dpanel hidden" id="dpanel-uid">
-      <p class="hint-muted" style="margin-top:0;">Paste a Facebook URL or View Source HTML snippet to extract numeric IDs completely offline.</p>
       <div class="stack-sm">
-        <textarea class="field-textarea mono" id="uid-raw" rows="4" placeholder="Paste Facebook URL or HTML containing userID, pageID, groupID, or entity_id..."></textarea>
-        <div class="row-gap">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-extract-uid">Extract IDs</button>
-          <span class="hint-muted" id="uid-status"></span>
+        <div class="photo-id-box">
+          <div class="photo-id-title">Twitter / X Snowflake ID Converter</div>
+          <p class="photo-id-desc">Convert between UTC date/time and 64-bit Twitter Snowflake IDs (using <code>BigInt</code>; epoch <code>1288834974657</code>) for precise <code>since_id:</code> / <code>max_id:</code> searches.</p>
+          <div class="stack-sm">
+            <div>
+              <label class="field-label" for="sf-tweet-id">Tweet / User Snowflake ID (or Status URL) &rarr; UTC Time</label>
+              <div class="row-gap">
+                <input type="text" class="field-input mono" id="sf-tweet-id" placeholder="e.g. 1157939227653046272 or x.com/.../status/..." style="flex:1;">
+                <button type="button" class="btn btn-sm" id="btn-sf-to-date">Decode</button>
+              </div>
+              <div class="hint-muted mono" id="sf-date-out" style="margin-top:5px;"></div>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:10px;">
+              <label class="field-label" for="sf-utc-input">UTC Date &amp; Time &rarr; Snowflake ID</label>
+              <div class="row-gap">
+                <input type="datetime-local" step="1" class="field-input mono" id="sf-utc-input" style="flex:1;">
+                <button type="button" class="btn btn-sm" id="btn-date-to-sf">Generate</button>
+              </div>
+              <div class="hint-muted mono" id="sf-id-out" style="margin-top:5px;"></div>
+              <div class="row-gap hidden" id="sf-apply-row" style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" id="btn-sf-copy">Copy ID</button>
+                <button type="button" class="btn btn-sm" id="btn-sf-use-since">Use as since_id</button>
+                <button type="button" class="btn btn-sm" id="btn-sf-use-max">Use as max_id</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="uid-results"></div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div class="photo-id-title" style="margin-bottom:4px;">Facebook Offline UID Extractor</div>
+          <p class="hint-muted" style="margin-top:0; margin-bottom:8px;">Paste a Facebook URL or View Source HTML snippet to extract numeric IDs completely offline.</p>
+          <div class="stack-sm">
+            <textarea class="field-textarea mono" id="uid-raw" rows="4" placeholder="Paste Facebook URL or HTML containing userID, pageID, groupID, or entity_id..."></textarea>
+            <div class="row-gap">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-extract-uid">Extract IDs</button>
+              <span class="hint-muted" id="uid-status"></span>
+            </div>
+            <div id="uid-results"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1714,9 +2059,16 @@
     <!-- Guide -->
     <div class="dpanel hidden" id="dpanel-guide">
       <div class="stack-sm" style="color:var(--text-2); font-size:13px;">
+        <div class="tw-subhead">Facebook Search</div>
         <p style="margin:0;"><strong>How It Works:</strong> Facebook encodes search filters as nested JSON strings inside a Base64-encoded <code>filters=</code> URL parameter. You can combine one filter from each card on screen.</p>
         <p style="margin:0;"><strong>Modern vs. Legacy Format:</strong> Modern Facebook URLs use indexed keys (e.g. <code>rp_creation_time:0</code>), omit <code>epa=FILTERS</code>, and keep URL-encoded Base64 padding (<code>%3D</code>). Toggle back to the 2019 PDF format anytime inside <em>Inspect Query</em>.</p>
         <p style="margin:0;"><strong>Finding Numeric IDs Offline:</strong> Paste any Facebook URL with a numeric ID directly into an ID field—it extracts automatically. For vanity URLs, open the target page, press <kbd>Ctrl+U</kbd> / <kbd>Cmd+Option+U</kbd> (View Source), search for <code>"entity_id"</code>, <code>"pageID"</code>, <code>"groupID"</code>, or <code>"userID"</code>, and paste into the UID Extractor.</p>
+
+        <div class="tw-subhead" style="margin-top:14px;">X / Twitter Advanced Search</div>
+        <p style="margin:0;"><strong>Boolean Logic &amp; Matching:</strong> Spaces are implicit <code>AND</code>; <code>OR</code> must be uppercase. Use parentheses <code>(a OR b)</code> to group terms. Wrap signal words like <code>"photo"</code> in double quotes to match the literal word. Use <code>+word</code> or quotes to prevent spelling correction. Wildcards <code>*</code> only work inside quoted phrases with spaces.</p>
+        <p style="margin:0;"><strong>Hyphens &amp; Spaces in Parameters:</strong> Twitter rejects hyphens and spaces inside <code>url:</code> and <code>source:</code> parameters—replace them with underscores (e.g. <code>url:t_mobile.com</code>, <code>source:Twitter_for_iOS</code>). This builder converts them automatically.</p>
+        <p style="margin:0;"><strong>Known Limits &amp; Quirks:</strong> Maximum ~22–23 operators per query. All Time operators require at least one other keyword or operator. <code>card_name:</code> only works for the last 7–8 days; <code>nativeretweets</code> works for ~7–10 days and conflicts with engagement filters. <code>filter:follows</code> and <code>list:</code> cannot be negated. <code>filter:social</code> / <code>filter:trusted</code> only work on <em>Top</em> results.</p>
+        <p style="margin:0;"><strong>Quote Tweets:</strong> Besides <code>quoted_tweet_id:</code> / <code>quoted_user_id:</code>, you can also search a tweet's URL without tracking params (e.g. <code>twitter.com/jack/status/20/ -from:jack</code>) or all quotes of a user via <code>twitter.com/jack/status/ -from:jack</code>.</p>
         <p style="margin:0;"><strong>Privacy &amp; OPSEC:</strong> This single file makes zero external network requests. All links open with <code>no-referrer</code>. Use <em>OPSEC Wipe All</em> in the Audit Log tab to purge all locally stored IDs and query history.</p>
       </div>
     </div>
@@ -1753,6 +2105,147 @@
     videos: { path: "/search/videos", label: "Videos", groups: ["rp_creation_time", "rp_location"] },
     places: { path: "/search/places", label: "Places", groups: ["places_note"] }
   };
+
+  // Twitter / X Schema & Options (from igorbrigadir/twitter-advanced-search)
+  const TW_TABS = {
+    top:   { f: "",      label: "Top",    hint: "/search" },
+    live:  { f: "live",  label: "Latest", hint: "/search?f=live" },
+    user:  { f: "user",  label: "People", hint: "/search?f=user" },
+    image: { f: "image", label: "Photos", hint: "/search?f=image" },
+    video: { f: "video", label: "Videos", hint: "/search?f=video" }
+  };
+
+  const TW_USER_FILTERS = [
+    { key: "verified",      label: "Verified",      canNeg: true,  desc: "filter:verified — Verified accounts" },
+    { key: "blue_verified", label: "Blue Verified", canNeg: true,  desc: "filter:blue_verified — Paid Blue / X Premium" },
+    { key: "follows",       label: "Follows Only",  canNeg: false, desc: "filter:follows — Accounts you follow (cannot be negated)" },
+    { key: "social",        label: "Social",        canNeg: true,  desc: "filter:social — Expanded network (Top results only)" },
+    { key: "trusted",       label: "Trusted",       canNeg: true,  desc: "filter:trusted — Trusted network (Top results only)" }
+  ];
+
+  const TW_TYPE_FILTERS = [
+    { key: "nativeretweets", label: "Native Retweets", canNeg: true, desc: "filter:nativeretweets — Retweet-button RTs (~7-10d)" },
+    { key: "retweets",       label: "Old RT + Quotes", canNeg: true, desc: "filter:retweets — Old-style RT + quote tweets" },
+    { key: "replies",        label: "Replies",         canNeg: true, desc: "filter:replies — Replies to another tweet" },
+    { key: "self_threads",   label: "Self-Threads",    canNeg: true, desc: "filter:self_threads — Self-replies / threads only" },
+    { key: "quote",          label: "Quote Tweets",    canNeg: true, desc: "filter:quote — Contains quote tweets" }
+  ];
+
+  const TW_MEDIA_FILTERS = [
+    { key: "media",          label: "All Media",      desc: "filter:media — All media types" },
+    { key: "images",         label: "All Images",     desc: "filter:images — All images" },
+    { key: "twimg",          label: "Native Images",  desc: "filter:twimg — pic.twitter.com links" },
+    { key: "videos",         label: "All Videos",     desc: "filter:videos — Native video + YouTube, etc." },
+    { key: "native_video",   label: "Native Video+",  desc: "filter:native_video — Native, Vine, Periscope" },
+    { key: "consumer_video", label: "Consumer Video", desc: "filter:consumer_video — Twitter native video only" },
+    { key: "pro_video",      label: "Pro Video",      desc: "filter:pro_video — Twitter Amplify pro video" },
+    { key: "periscope",      label: "Periscope",      desc: "filter:periscope — Periscopes" },
+    { key: "vine",           label: "Vine",           desc: "filter:vine — Vines (RIP)" },
+    { key: "spaces",         label: "Spaces",         desc: "filter:spaces — Twitter Spaces only" }
+  ];
+
+  const TW_MORE_FILTERS = [
+    { key: "links",    label: "Links",    desc: "filter:links — Any URL (includes media)" },
+    { key: "mentions", label: "Mentions", desc: "filter:mentions — Contains @mentions" },
+    { key: "news",     label: "News",     desc: "filter:news — Link to a news domain" },
+    { key: "safe",     label: "Safe (SFW)", desc: "filter:safe — Exclude Potentially Sensitive" },
+    { key: "hashtags", label: "Hashtags", desc: "filter:hashtags — Contains #hashtags" }
+  ];
+
+  const TW_LANGUAGES = [
+    { code: "",    label: "Any language" },
+    { code: "en",  label: "English (en)" },
+    { code: "es",  label: "Spanish (es)" },
+    { code: "fr",  label: "French (fr)" },
+    { code: "de",  label: "German (de)" },
+    { code: "ar",  label: "Arabic (ar)" },
+    { code: "zh",  label: "Chinese (zh)" },
+    { code: "ja",  label: "Japanese (ja)" },
+    { code: "ko",  label: "Korean (ko)" },
+    { code: "ru",  label: "Russian (ru)" },
+    { code: "uk",  label: "Ukrainian (uk)" },
+    { code: "pt",  label: "Portuguese (pt)" },
+    { code: "hi",  label: "Hindi (hi)" },
+    { code: "my",  label: "Burmese / Myanmar (my)" },
+    { code: "th",  label: "Thai (th)" },
+    { code: "vi",  label: "Vietnamese (vi)" },
+    { code: "id",  label: "Indonesian (id)" },
+    { code: "tr",  label: "Turkish (tr)" },
+    { code: "fa",  label: "Persian / Farsi (fa)" },
+    { code: "he",  label: "Hebrew (he)" },
+    { code: "it",  label: "Italian (it)" },
+    { code: "nl",  label: "Dutch (nl)" },
+    { code: "pl",  label: "Polish (pl)" },
+    { code: "sv",  label: "Swedish (sv)" },
+    { code: "und", label: "Special: Undefined (und)" },
+    { code: "qam", label: "Special: Mentions only (qam)" },
+    { code: "qht", label: "Special: Hashtags only (qht)" },
+    { code: "qme", label: "Special: Media links (qme)" },
+    { code: "qst", label: "Special: Very short text (qst)" },
+    { code: "zxx", label: "Special: Media only, no text (zxx)" }
+  ];
+
+  const TW_TIMEZONES = ["UTC", "GMT", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "CET", "CEST", "IST", "JST", "AEST"];
+  const TW_SNOWFLAKE_EPOCH = 1288834974657n;
+
+  function makeInitialTwState() {
+    return {
+      tab: "top",
+      host: "x.com",
+      use_exclude_alias: false,
+      keyword: "",
+      exact_phrase: "",
+      any_words: "",
+      exclude_words: "",
+      force_terms: "",
+      hashtags: "",
+      url: "",
+      url_neg: false,
+      lang: "",
+      lang_neg: false,
+      from: "",
+      from_neg: false,
+      to: "",
+      to_neg: false,
+      mention: "",
+      mention_only: false,
+      list: "",
+      near: "",
+      near_me: false,
+      within_val: "",
+      within_unit: "km",
+      geocode: "",
+      place: "",
+      time_mode: "none", // none | date | datetime | within | unix | snowflake
+      since: "",
+      until: "",
+      since_dt: "",
+      until_dt: "",
+      dt_tz: "UTC",
+      within_time_val: "",
+      within_time_unit: "d",
+      since_time: "",
+      until_time: "",
+      since_id: "",
+      max_id: "",
+      include_nativeretweets: false,
+      conversation_id: "",
+      quoted_tweet_id: "",
+      quoted_user_id: "",
+      min_retweets: "",
+      max_retweets: "",
+      min_faves: "",
+      max_faves: "",
+      min_replies: "",
+      max_replies: "",
+      raw_extra: "",
+      filters: {} // key -> 1 (include) | -1 (exclude)
+    };
+  }
+
+  let currentPlatform = "facebook";
+  let tw = makeInitialTwState();
+  const STORAGE_PLATFORM = "fb_osint_platform_v1";
 
   // =========================================================================
   // 2. STATE
@@ -2049,6 +2542,493 @@
   }
 
   // =========================================================================
+  // 3B. TWITTER / X QUERY ENGINE, SNOWFLAKE CONVERTER & PARSER
+  // =========================================================================
+  function twExtractStatusId(raw) {
+    const s = String(raw || "").trim();
+    if (/^\d{5,22}$/.test(s)) return s;
+    const m = s.match(/(?:twitter\.com|x\.com)\/[^/\s]+\/status(?:es)?\/(\d{5,22})/i);
+    return m ? m[1] : null;
+  }
+
+  function twExtractList(raw) {
+    const s = String(raw || "").trim();
+    const mId = s.match(/(?:twitter\.com|x\.com)\/i\/lists\/(\d{5,22})/i);
+    if (mId) return mId[1];
+    const mSlug = s.match(/(?:twitter\.com|x\.com)\/([A-Za-z0-9_]+)\/lists\/([A-Za-z0-9_-]+)/i);
+    if (mSlug) return `${mSlug[1]}/${mSlug[2]}`;
+    return null;
+  }
+
+  function twExtractHandle(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/(?:twitter\.com|x\.com)\/([A-Za-z0-9_]{1,15})(?:[/?#]|$)/i);
+    if (m && !/^(search|i|home|explore|hashtag|intent|settings)$/i.test(m[1])) return m[1];
+    return null;
+  }
+
+  function snowflakeToUtc(idStr) {
+    const clean = String(idStr || "").trim();
+    if (!/^\d{5,22}$/.test(clean)) throw new Error("Enter a valid numeric Snowflake ID");
+    const id = BigInt(clean);
+    const ms = Number((id >> 22n) + TW_SNOWFLAKE_EPOCH);
+    const dt = new Date(ms);
+    if (isNaN(dt.getTime())) throw new Error("Invalid Snowflake timestamp");
+    return { ms, iso: dt.toISOString(), dt };
+  }
+
+  function utcToSnowflake(msEpoch) {
+    const msBig = BigInt(Math.floor(msEpoch));
+    if (msBig <= TW_SNOWFLAKE_EPOCH) throw new Error("Date must be after Nov 4, 2010 (Twitter Snowflake epoch)");
+    return ((msBig - TW_SNOWFLAKE_EPOCH) << 22n).toString();
+  }
+
+  function twSplitTokens(raw) {
+    const out = [];
+    const re = /"([^"]+)"|[^\s,]+/g;
+    let m;
+    while ((m = re.exec(String(raw || ""))) !== null) {
+      if (m[1]) out.push({ text: m[1].trim(), quoted: true });
+      else if (m[0].trim()) out.push({ text: m[0].trim(), quoted: false });
+    }
+    return out;
+  }
+
+  function twSanitizeParam(val) {
+    return String(val || "").trim().replace(/[\s-]+/g, "_");
+  }
+
+  function twFormatHandleGroup(raw, opName, negated) {
+    const items = String(raw || "").split(/[\s,]+/).map(s => s.replace(/^@+/, "").trim()).filter(Boolean);
+    if (!items.length) return null;
+    if (negated) {
+      return { text: items.map(u => `-${opName}:${u}`).join(" "), count: items.length };
+    }
+    if (items.length === 1) {
+      return { text: `${opName}:${items[0]}`, count: 1 };
+    }
+    return { text: `(${items.map(u => `${opName}:${u}`).join(" OR ")})`, count: items.length };
+  }
+
+  function generateTwitterOutput() {
+    const parts = [];
+    const chips = [];
+    const warnings = [];
+    let opCount = 0;
+    let hasNonTimeContent = false;
+    let hasTimeOp = false;
+    let hasEngagementOp = false;
+    let hasNativeRtOp = false;
+
+    const addPart = (str, ops, isTime) => {
+      parts.push(str);
+      opCount += ops;
+      if (isTime) hasTimeOp = true;
+      else hasNonTimeContent = true;
+    };
+
+    // 1. Main keyword / raw query
+    if (tw.keyword.trim()) {
+      const kw = tw.keyword.trim();
+      const extraOps = (kw.match(/(?:^|\s)-?(?:from|to|list|filter|include|exclude|url|lang|near|within|geocode|place|since|until|since_time|until_time|since_id|max_id|within_time|conversation_id|quoted_tweet_id|quoted_user_id|min_retweets|min_faves|min_replies|source|card_domain|card_url|card_name):/gi) || []).length;
+      addPart(kw, extraOps, false);
+    }
+
+    // 2. Tweet Content
+    if (tw.exact_phrase.trim()) {
+      const p = tw.exact_phrase.trim().replace(/^"+|"+$/g, "");
+      addPart(`"${p}"`, 1, false);
+      chips.push({ key: "tw_exact_phrase", label: `"${p}"` });
+    }
+    if (tw.any_words.trim()) {
+      const toks = twSplitTokens(tw.any_words);
+      if (toks.length === 1) {
+        const t = toks[0].quoted ? `"${toks[0].text}"` : toks[0].text;
+        addPart(t, 1, false);
+        chips.push({ key: "tw_any_words", label: `Any: ${t}` });
+      } else if (toks.length > 1) {
+        const expr = `(${toks.map(t => t.quoted ? `"${t.text}"` : t.text).join(" OR ")})`;
+        addPart(expr, toks.length, false);
+        chips.push({ key: "tw_any_words", label: expr });
+      }
+    }
+    if (tw.exclude_words.trim()) {
+      const toks = twSplitTokens(tw.exclude_words);
+      if (toks.length) {
+        const expr = toks.map(t => {
+          const clean = t.text.replace(/^-+/, "");
+          return t.quoted || /\s/.test(clean) ? `-"${clean}"` : `-${clean}`;
+        }).join(" ");
+        addPart(expr, toks.length, false);
+        chips.push({ key: "tw_exclude_words", label: `Exclude: ${expr}` });
+      }
+    }
+    if (tw.force_terms.trim()) {
+      const toks = twSplitTokens(tw.force_terms);
+      if (toks.length) {
+        const expr = toks.map(t => `+${t.text.replace(/^\++/, "")}`).join(" ");
+        addPart(expr, toks.length, false);
+        chips.push({ key: "tw_force_terms", label: `Exact: ${expr}` });
+      }
+    }
+    if (tw.hashtags.trim()) {
+      const tags = tw.hashtags.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+      if (tags.length) {
+        const expr = tags.map(t => {
+          const neg = t.startsWith("-");
+          const body = t.replace(/^[-#]+/, "");
+          return body ? `${neg ? "-" : ""}#${body}` : "";
+        }).filter(Boolean).join(" ");
+        if (expr) {
+          addPart(expr, tags.length, false);
+          chips.push({ key: "tw_hashtags", label: expr });
+        }
+      }
+    }
+    if (tw.url.trim()) {
+      const rawUrl = tw.url.trim();
+      const sanitized = twSanitizeParam(rawUrl);
+      const expr = `${tw.url_neg ? "-" : ""}url:${sanitized}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_url", label: expr });
+      if (/-/.test(rawUrl)) {
+        warnings.push(`Replaced hyphen(s) in url:${rawUrl} with underscores (${expr}) — Twitter rejects hyphens in url: parameters.`);
+      }
+    }
+    if (tw.lang.trim()) {
+      const code = tw.lang.trim().toLowerCase();
+      const expr = `${tw.lang_neg ? "-" : ""}lang:${code}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_lang", label: expr });
+      if (["chr", "iu", "sk"].includes(code)) {
+        warnings.push(`lang:${code} is known to fail on Twitter search (returns keyword matches instead of language).`);
+      }
+    }
+
+    // 3. Users & Lists
+    const fromGrp = twFormatHandleGroup(tw.from, "from", tw.from_neg);
+    if (fromGrp) {
+      addPart(fromGrp.text, fromGrp.count, false);
+      chips.push({ key: "tw_from", label: fromGrp.text });
+    }
+    const toGrp = twFormatHandleGroup(tw.to, "to", tw.to_neg);
+    if (toGrp) {
+      addPart(toGrp.text, toGrp.count, false);
+      chips.push({ key: "tw_to", label: toGrp.text });
+    }
+    if (tw.mention.trim()) {
+      const users = tw.mention.split(/[\s,]+/).map(s => s.replace(/^@+/, "").trim()).filter(Boolean);
+      if (users.length) {
+        const mentionExpr = users.length === 1 ? `@${users[0]}` : `(${users.map(u => `@${u}`).join(" OR ")})`;
+        addPart(mentionExpr, users.length, false);
+        if (tw.mention_only) {
+          const excl = users.map(u => `-from:${u}`).join(" ");
+          addPart(excl, users.length, false);
+          chips.push({ key: "tw_mention", label: `${mentionExpr} ${excl}` });
+        } else {
+          chips.push({ key: "tw_mention", label: mentionExpr });
+        }
+      }
+    }
+    if (tw.list.trim()) {
+      const expr = `list:${tw.list.trim()}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_list", label: expr });
+    }
+
+    // 4. Geo
+    if (tw.near_me) {
+      addPart("near:me", 1, false);
+      chips.push({ key: "tw_near", label: "near:me" });
+    } else if (tw.near.trim()) {
+      const city = tw.near.trim().replace(/^"+|"+$/g, "");
+      const expr = /\s/.test(city) ? `near:"${city}"` : `near:${city}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_near", label: expr });
+    }
+    if (tw.within_val.trim()) {
+      const expr = `within:${tw.within_val.trim()}${tw.within_unit}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_within", label: expr });
+      if (!tw.near_me && !tw.near.trim()) {
+        warnings.push("within: should be paired with a near: operator (e.g. near:san-francisco within:10km).");
+      }
+    }
+    if (tw.geocode.trim()) {
+      const expr = `geocode:${tw.geocode.trim().replace(/\s+/g, "")}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_geocode", label: expr });
+    }
+    if (tw.place.trim()) {
+      const expr = `place:${tw.place.trim()}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_place", label: expr });
+    }
+
+    // 5. Time
+    if (tw.time_mode === "date") {
+      if (tw.since.trim()) {
+        const expr = `since:${tw.since.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_since", label: expr });
+      }
+      if (tw.until.trim()) {
+        const expr = `until:${tw.until.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_until", label: expr });
+      }
+      if (tw.since && tw.until && tw.since > tw.until) {
+        warnings.push("since: date is after until: date.");
+      }
+    } else if (tw.time_mode === "datetime") {
+      const fmtDt = raw => {
+        if (!raw) return "";
+        const [d, t] = raw.split("T");
+        if (!d || !t) return "";
+        const tFull = t.length === 5 ? `${t}:00` : t;
+        return `${d}_${tFull}_${tw.dt_tz || "UTC"}`;
+      };
+      const sDt = fmtDt(tw.since_dt);
+      const uDt = fmtDt(tw.until_dt);
+      if (sDt) { addPart(`since:${sDt}`, 1, true); chips.push({ key: "tw_since_dt", label: `since:${sDt}` }); }
+      if (uDt) { addPart(`until:${uDt}`, 1, true); chips.push({ key: "tw_until_dt", label: `until:${uDt}` }); }
+    } else if (tw.time_mode === "within") {
+      if (tw.within_time_val.trim()) {
+        const expr = `within_time:${tw.within_time_val.trim()}${tw.within_time_unit}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_within_time", label: expr });
+      }
+    } else if (tw.time_mode === "unix") {
+      if (tw.since_time.trim()) {
+        const expr = `since_time:${tw.since_time.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_since_time", label: expr });
+      }
+      if (tw.until_time.trim()) {
+        const expr = `until_time:${tw.until_time.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_until_time", label: expr });
+      }
+    } else if (tw.time_mode === "snowflake") {
+      if (tw.since_id.trim()) {
+        const expr = `since_id:${tw.since_id.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_since_id", label: expr });
+      }
+      if (tw.max_id.trim()) {
+        const expr = `max_id:${tw.max_id.trim()}`;
+        addPart(expr, 1, true);
+        chips.push({ key: "tw_max_id", label: expr });
+      }
+    }
+
+    // 6. Tweet Type & Threads/Quotes
+    if (tw.include_nativeretweets) {
+      addPart("include:nativeretweets", 1, false);
+      chips.push({ key: "tw_include_nrt", label: "include:nativeretweets" });
+      hasNativeRtOp = true;
+    }
+    if (tw.conversation_id.trim()) {
+      const expr = `conversation_id:${tw.conversation_id.trim()}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_conversation_id", label: expr });
+    }
+    if (tw.quoted_tweet_id.trim()) {
+      const expr = `quoted_tweet_id:${tw.quoted_tweet_id.trim()}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_quoted_tweet_id", label: expr });
+    }
+    if (tw.quoted_user_id.trim()) {
+      const expr = `quoted_user_id:${tw.quoted_user_id.trim()}`;
+      addPart(expr, 1, false);
+      chips.push({ key: "tw_quoted_user_id", label: expr });
+    }
+
+    // 7. Engagement
+    const engFields = [
+      ["min_retweets", "min_retweets", false],
+      ["max_retweets", "min_retweets", true],
+      ["min_faves",    "min_faves",    false],
+      ["max_faves",    "min_faves",    true],
+      ["min_replies",  "min_replies",  false],
+      ["max_replies",  "min_replies",  true]
+    ];
+    for (const [sKey, op, neg] of engFields) {
+      const v = String(tw[sKey] || "").trim();
+      if (v !== "") {
+        const expr = `${neg ? "-" : ""}${op}:${v}`;
+        addPart(expr, 1, false);
+        chips.push({ key: `tw_${sKey}`, label: expr });
+        hasEngagementOp = true;
+      }
+    }
+
+    // 8. Tri-state filter:* operators (Users, Tweet Type, Engagement, Media, More)
+    const negPrefix = tw.use_exclude_alias ? "exclude:" : "-filter:";
+    for (const [k, val] of Object.entries(tw.filters)) {
+      if (!val) continue;
+      if (k === "follows" && val === -1) continue; // cannot negate filter:follows
+      const expr = val === 1 ? `filter:${k}` : `${negPrefix}${k}`;
+      addPart(expr, 1, false);
+      chips.push({ key: `tw_filter:${k}`, label: expr });
+      if (k === "has_engagement") hasEngagementOp = true;
+      if (k === "nativeretweets" && val === 1) hasNativeRtOp = true;
+      if ((k === "social" || k === "trusted") && tw.tab === "live") {
+        warnings.push(`filter:${k} only works on "Top" results, not "Latest".`);
+      }
+    }
+
+    if (tw.raw_extra.trim()) {
+      addPart(tw.raw_extra.trim(), 1, false);
+      chips.push({ key: "tw_raw_extra", label: `Preset: ${tw.raw_extra.trim().slice(0, 32)}${tw.raw_extra.trim().length > 32 ? "…" : ""}` });
+    }
+
+    // Warnings from PDF Limitations
+    if (opCount > 22) {
+      warnings.push(`Query has ${opCount} operators — Twitter/X caps queries at roughly 22–23 operators.`);
+    }
+    if (hasTimeOp && !hasNonTimeContent) {
+      warnings.push("All Time operators must be combined with at least one keyword or other operator to return results.");
+    }
+    if (hasEngagementOp && hasNativeRtOp) {
+      warnings.push("Engagement filters are mutually exclusive with filter:nativeretweets / include:nativeretweets (they apply to the retweet, not the original tweet).");
+    }
+
+    const query = parts.join(" ").trim();
+    const tabObj = TW_TABS[tw.tab] || TW_TABS.top;
+    let url = `https://${tw.host}/search?q=${encodeURIComponent(query)}&src=typed_query`;
+    if (tabObj.f) url += `&f=${tabObj.f}`;
+
+    return {
+      url,
+      path: `${tw.host}${tabObj.hint}`,
+      query,
+      opCount,
+      chips,
+      warnings,
+      filterCount: chips.length
+    };
+  }
+
+  function decodeTwitterUrlOrQuery(raw) {
+    const t = raw.trim();
+    let q = t;
+    let tab = "top";
+    let host = "x.com";
+    if (/^https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\//i.test(t)) {
+      const u = new URL(t);
+      host = /twitter\.com/i.test(u.hostname) ? "twitter.com" : "x.com";
+      q = u.searchParams.get("q") || "";
+      const f = u.searchParams.get("f") || "";
+      if (f && TW_TABS[f]) tab = f;
+    }
+
+    const parsed = {
+      platform: "twitter",
+      host,
+      tab,
+      rawQuery: q,
+      operators: [],
+      remainingKeywords: []
+    };
+
+    const next = makeInitialTwState();
+    next.host = host;
+    next.tab = tab;
+
+    // Tokenize respecting quotes & parentheses
+    const tokens = [];
+    let cur = "", inQ = false, depth = 0;
+    for (let i = 0; i < q.length; i++) {
+      const ch = q[i];
+      if (ch === '"') inQ = !inQ;
+      else if (!inQ && ch === "(") depth++;
+      else if (!inQ && ch === ")" && depth > 0) depth--;
+      if (!inQ && depth === 0 && /\s/.test(ch)) {
+        if (cur) { tokens.push(cur); cur = ""; }
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) tokens.push(cur);
+
+    const rem = [];
+    for (const tok of tokens) {
+      const m = tok.match(/^(-)?(from|to|list|filter|include|exclude|url|lang|near|within|geocode|place|since|until|since_time|until_time|since_id|max_id|within_time|conversation_id|quoted_tweet_id|quoted_user_id|min_retweets|min_faves|min_replies|source|card_domain|card_url|card_name):(.+)$/i);
+      if (m) {
+        const neg = !!m[1];
+        const op = m[2].toLowerCase();
+        const val = m[3].replace(/^"|"$/g, "");
+        parsed.operators.push({ operator: `${neg ? "-" : ""}${op}`, value: val });
+        if (op === "filter") {
+          next.filters[val.toLowerCase()] = neg ? -1 : 1;
+        } else if (op === "exclude") {
+          next.filters[val.toLowerCase()] = -1;
+          next.use_exclude_alias = true;
+        } else if (op === "include" && val.toLowerCase() === "nativeretweets") {
+          next.include_nativeretweets = true;
+        } else if (op === "from") {
+          next.from = next.from ? `${next.from} ${val}` : val;
+          if (neg) next.from_neg = true;
+        } else if (op === "to") {
+          next.to = next.to ? `${next.to} ${val}` : val;
+          if (neg) next.to_neg = true;
+        } else if (op === "list") {
+          next.list = val;
+        } else if (op === "url") {
+          next.url = val; next.url_neg = neg;
+        } else if (op === "lang") {
+          next.lang = val; next.lang_neg = neg;
+        } else if (op === "near") {
+          if (val.toLowerCase() === "me") next.near_me = true;
+          else next.near = val;
+        } else if (op === "within") {
+          const wm = val.match(/^(\d+(?:\.\d+)?)(km|mi)$/i);
+          if (wm) { next.within_val = wm[1]; next.within_unit = wm[2].toLowerCase(); }
+        } else if (op === "geocode") {
+          next.geocode = val;
+        } else if (op === "place") {
+          next.place = val;
+        } else if (op === "since" || op === "until") {
+          if (/^\d{4}-\d{2}-\d{2}_\d{2}:\d{2}:\d{2}_/.test(val)) {
+            const p = val.split("_");
+            next.time_mode = "datetime";
+            next[op === "since" ? "since_dt" : "until_dt"] = `${p[0]}T${p[1]}`;
+            if (p[2]) next.dt_tz = p[2];
+          } else {
+            next.time_mode = "date";
+            next[op] = val;
+          }
+        } else if (op === "within_time") {
+          const wt = val.match(/^(\d+)([dhms])$/i);
+          if (wt) { next.time_mode = "within"; next.within_time_val = wt[1]; next.within_time_unit = wt[2].toLowerCase(); }
+        } else if (op === "since_time" || op === "until_time") {
+          next.time_mode = "unix"; next[op] = val;
+        } else if (op === "since_id" || op === "max_id") {
+          next.time_mode = "snowflake"; next[op] = val;
+        } else if (op === "conversation_id" || op === "quoted_tweet_id" || op === "quoted_user_id") {
+          next[op] = val;
+        } else if (op === "min_retweets") {
+          next[neg ? "max_retweets" : "min_retweets"] = val;
+        } else if (op === "min_faves") {
+          next[neg ? "max_faves" : "min_faves"] = val;
+        } else if (op === "min_replies") {
+          next[neg ? "max_replies" : "min_replies"] = val;
+        } else {
+          rem.push(tok);
+        }
+      } else {
+        rem.push(tok);
+      }
+    }
+
+    next.keyword = rem.join(" ");
+    parsed.remainingKeywords = rem;
+    parsed.state = next;
+    return parsed;
+  }
+
+  // =========================================================================
   // 4. STORAGE
   // =========================================================================
   function loadEntities() {
@@ -2306,7 +3286,631 @@
       </div>`;
   }
 
+  function renderTriPill(item) {
+    const v = tw.filters[item.key] || 0;
+    const canNeg = item.canNeg !== false;
+    const cls = v === 1 ? "is-include" : (v === -1 ? "is-exclude" : "");
+    const sign = v === 1 ? "+" : (v === -1 ? "−" : "○");
+    return `<button type="button" class="tri-pill ${cls}" data-tw-tri="${item.key}" data-can-neg="${canNeg ? "1" : "0"}" title="${escHtml(item.desc)}"><span class="tri-sign">${sign}</span>${escHtml(item.label)}</button>`;
+  }
+
+  function twQuickEntitiesHtml(type, targetKey) {
+    const matches = loadEntities().filter(e => e.type === type).slice(0, 6);
+    if (!matches.length) return "";
+    return `<div class="saved-quick-row">${matches.map(e =>
+      `<button type="button" class="quick-ent" data-tw-qfill="${targetKey}" data-qid="${escHtml(e.id)}" title="${escHtml(e.id)}">${escHtml(e.label)}</button>`
+    ).join("")}</div>`;
+  }
+
+  function renderTwitterTimeBody() {
+    if (tw.time_mode === "none") {
+      return `<div class="hint-muted">All dates &amp; times. Pick a mode above or click a quick preset below.</div>`;
+    }
+    if (tw.time_mode === "date") {
+      return `
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="tw-since">Since (inclusive) — <code>since:YYYY-MM-DD</code></label>
+            <input type="date" class="field-input mono" id="tw-since" value="${escHtml(tw.since)}">
+          </div>
+          <div>
+            <label class="field-label" for="tw-until">Until (exclusive) — <code>until:YYYY-MM-DD</code></label>
+            <input type="date" class="field-input mono" id="tw-until" value="${escHtml(tw.until)}">
+          </div>
+        </div>`;
+    }
+    if (tw.time_mode === "datetime") {
+      const tzOpts = TW_TIMEZONES.map(z => `<option value="${z}" ${tw.dt_tz === z ? "selected" : ""}>${z}</option>`).join("");
+      return `
+        <div class="tw-grid-3">
+          <div>
+            <label class="field-label" for="tw-since-dt">Since Date &amp; Time (inclusive)</label>
+            <input type="datetime-local" step="1" class="field-input mono" id="tw-since-dt" value="${escHtml(tw.since_dt)}">
+          </div>
+          <div>
+            <label class="field-label" for="tw-until-dt">Until Date &amp; Time (exclusive)</label>
+            <input type="datetime-local" step="1" class="field-input mono" id="tw-until-dt" value="${escHtml(tw.until_dt)}">
+          </div>
+          <div>
+            <label class="field-label" for="tw-dt-tz">Timezone</label>
+            <select class="field-select mono" id="tw-dt-tz">${tzOpts}</select>
+          </div>
+        </div>`;
+    }
+    if (tw.time_mode === "within") {
+      return `
+        <div class="row-gap">
+          <div style="width:130px;">
+            <label class="field-label" for="tw-within-time-val">Amount</label>
+            <input type="number" min="1" class="field-input mono" id="tw-within-time-val" value="${escHtml(tw.within_time_val)}" placeholder="e.g. 2">
+          </div>
+          <div style="width:150px;">
+            <label class="field-label" for="tw-within-time-unit">Unit</label>
+            <select class="field-select" id="tw-within-time-unit">
+              <option value="d" ${tw.within_time_unit === "d" ? "selected" : ""}>Days (d)</option>
+              <option value="h" ${tw.within_time_unit === "h" ? "selected" : ""}>Hours (h)</option>
+              <option value="m" ${tw.within_time_unit === "m" ? "selected" : ""}>Minutes (m)</option>
+              <option value="s" ${tw.within_time_unit === "s" ? "selected" : ""}>Seconds (s)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:180px;">
+            <div class="field-label">Quick <code>within_time:</code></div>
+            <div class="pill-group">
+              <button type="button" class="choice-pill" data-tw-wt="30,s">30s</button>
+              <button type="button" class="choice-pill" data-tw-wt="5,m">5m</button>
+              <button type="button" class="choice-pill" data-tw-wt="3,h">3h</button>
+              <button type="button" class="choice-pill" data-tw-wt="2,d">2d</button>
+              <button type="button" class="choice-pill" data-tw-wt="7,d">7d</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    if (tw.time_mode === "unix") {
+      return `
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="tw-since-time">Since Unix Timestamp (sec) — <code>since_time:</code></label>
+            <input type="text" class="field-input mono" id="tw-since-time" value="${escHtml(tw.since_time)}" placeholder="e.g. 1142974200">
+          </div>
+          <div>
+            <label class="field-label" for="tw-until-time">Until Unix Timestamp (sec) — <code>until_time:</code></label>
+            <input type="text" class="field-input mono" id="tw-until-time" value="${escHtml(tw.until_time)}" placeholder="e.g. 1142974215">
+          </div>
+        </div>`;
+    }
+    // snowflake
+    return `
+      <div class="tw-grid-2">
+        <div>
+          <label class="field-label" for="tw-since-id">After Snowflake ID (exclusive) — <code>since_id:</code></label>
+          <input type="text" class="field-input mono" id="tw-since-id" value="${escHtml(tw.since_id)}" placeholder="Tweet ID or paste status URL">
+        </div>
+        <div>
+          <label class="field-label" for="tw-max-id">At/Before Snowflake ID (inclusive) — <code>max_id:</code></label>
+          <input type="text" class="field-input mono" id="tw-max-id" value="${escHtml(tw.max_id)}" placeholder="Tweet ID or paste status URL">
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-sm" id="btn-open-sf-tool">Open Snowflake ID &harr; UTC Converter</button>
+      </div>`;
+  }
+
+  function renderTwitterFiltersGrid() {
+    const grid = document.getElementById("filters-grid");
+
+    const contentActive = !!(tw.exact_phrase || tw.any_words || tw.exclude_words || tw.force_terms || tw.hashtags || tw.url || tw.lang);
+    const usersActive = !!(tw.from || tw.to || tw.mention || tw.list || TW_USER_FILTERS.some(f => tw.filters[f.key]));
+    const timeActive = tw.time_mode !== "none" && !!(tw.since || tw.until || tw.since_dt || tw.until_dt || tw.within_time_val || tw.since_time || tw.until_time || tw.since_id || tw.max_id);
+    const typeActive = !!(tw.include_nativeretweets || tw.conversation_id || tw.quoted_tweet_id || tw.quoted_user_id || TW_TYPE_FILTERS.some(f => tw.filters[f.key]));
+    const engActive = !!(tw.filters.has_engagement || tw.min_retweets || tw.max_retweets || tw.min_faves || tw.max_faves || tw.min_replies || tw.max_replies);
+    const mediaActive = !!(tw.raw_extra || TW_MEDIA_FILTERS.some(f => tw.filters[f.key]) || TW_MORE_FILTERS.some(f => tw.filters[f.key]));
+    const geoActive = !!(tw.near_me || tw.near || tw.within_val || tw.geocode || tw.place);
+
+    const langOpts = TW_LANGUAGES.map(l => `<option value="${l.code}" ${tw.lang === l.code ? "selected" : ""}>${escHtml(l.label)}</option>`).join("");
+    const customLangSelected = tw.lang && !TW_LANGUAGES.some(l => l.code === tw.lang);
+
+    grid.innerHTML = `
+      <!-- 1. TWEET CONTENT & LANGUAGE -->
+      <div class="filter-card span-2 ${contentActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Tweet Content &amp; Language</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="content">Clear</button>
+        </div>
+        <div class="tw-grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="tw-exact-phrase">Exact Phrase (supports <code>*</code> wildcard)</label>
+            <input type="text" class="field-input" id="tw-exact-phrase" value="${escHtml(tw.exact_phrase)}" placeholder='e.g. state of the art'>
+          </div>
+          <div>
+            <label class="field-label" for="tw-any-words">Any of These Words (<code>OR</code>)</label>
+            <input type="text" class="field-input" id="tw-any-words" value="${escHtml(tw.any_words)}" placeholder='e.g. nasa esa "space force"'>
+          </div>
+          <div>
+            <label class="field-label" for="tw-exclude-words">Exclude Words / Phrases (<code>-</code>)</label>
+            <input type="text" class="field-input" id="tw-exclude-words" value="${escHtml(tw.exclude_words)}" placeholder='e.g. love "live laugh love"'>
+          </div>
+        </div>
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="tw-force-terms">Force Exact Term (<code>+</code> no spellcheck)</label>
+            <input type="text" class="field-input" id="tw-force-terms" value="${escHtml(tw.force_terms)}" placeholder="e.g. radiooooo">
+          </div>
+          <div>
+            <label class="field-label" for="tw-hashtags">Hashtags (<code>#</code> or <code>-#</code> to exclude)</label>
+            <input type="text" class="field-input mono" id="tw-hashtags" value="${escHtml(tw.hashtags)}" placeholder="e.g. #osint -#spam">
+          </div>
+          <div>
+            <label class="field-label" for="tw-url">URL / Domain / YouTube ID (<code>url:</code>)</label>
+            <div class="input-prefix-row">
+              <button type="button" class="neg-toggle ${tw.url_neg ? "is-neg" : ""}" data-tw-neg="url_neg" title="Toggle exclude (-url:)">${tw.url_neg ? "−" : "+"}</button>
+              <input type="text" class="field-input mono" id="tw-url" value="${escHtml(tw.url)}" placeholder="e.g. google.com, gu.com, t_mobile.com">
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="tw-lang">Language (<code>lang:</code>)</label>
+            <div class="input-prefix-row">
+              <button type="button" class="neg-toggle ${tw.lang_neg ? "is-neg" : ""}" data-tw-neg="lang_neg" title="Toggle exclude (-lang:)">${tw.lang_neg ? "−" : "+"}</button>
+              <select class="field-select" id="tw-lang">
+                ${langOpts}
+                ${customLangSelected ? `<option value="${escHtml(tw.lang)}" selected>Custom (${escHtml(tw.lang)})</option>` : ""}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. USERS & LISTS -->
+      <div class="filter-card span-2 ${usersActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Users &amp; Lists</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="users">Clear</button>
+        </div>
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="tw-from">From Account(s) (<code>from:</code> — multiple joined with OR)</label>
+            <div class="input-prefix-row">
+              <button type="button" class="neg-toggle ${tw.from_neg ? "is-neg" : ""}" data-tw-neg="from_neg" title="Toggle exclude (-from:)">${tw.from_neg ? "−" : "+"}</button>
+              <input type="text" class="field-input mono" id="tw-from" value="${escHtml(tw.from)}" placeholder="e.g. NASA or paste profile URL">
+              <button type="button" class="btn btn-sm" data-tw-save="tw_user:from" title="Bookmark handle">Save</button>
+            </div>
+            ${twQuickEntitiesHtml("tw_user", "from")}
+          </div>
+          <div>
+            <label class="field-label" for="tw-to">Replying To (<code>to:</code>)</label>
+            <div class="input-prefix-row">
+              <button type="button" class="neg-toggle ${tw.to_neg ? "is-neg" : ""}" data-tw-neg="to_neg" title="Toggle exclude (-to:)">${tw.to_neg ? "−" : "+"}</button>
+              <input type="text" class="field-input mono" id="tw-to" value="${escHtml(tw.to)}" placeholder="e.g. NASA">
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="tw-mention">Mentioning (<code>@user</code>)</label>
+            <div class="row-gap" style="gap:8px;">
+              <input type="text" class="field-input mono" id="tw-mention" value="${escHtml(tw.mention)}" placeholder="e.g. Reuters" style="flex:1;">
+              <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-2); white-space:nowrap; cursor:pointer;" title="Adds -from:user so only mentions from others are returned">
+                <input type="checkbox" id="tw-mention-only" ${tw.mention_only ? "checked" : ""}> Mentions only
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="tw-list">Public List ID or Slug (<code>list:</code> — cannot be negated)</label>
+            <div class="input-prefix-row">
+              <input type="text" class="field-input mono" id="tw-list" value="${escHtml(tw.list)}" placeholder="715919216927322112, esa/astronauts, or list URL">
+              <button type="button" class="btn btn-sm" data-tw-save="tw_list:list" title="Bookmark list">Save</button>
+            </div>
+            ${twQuickEntitiesHtml("tw_list", "list")}
+          </div>
+        </div>
+        <div class="tw-subhead" style="margin-top:12px;">Account Filters <span class="tw-legend">(click to cycle: Off &rarr; +Include &rarr; −Exclude)</span></div>
+        <div class="pill-group">
+          ${TW_USER_FILTERS.map(renderTriPill).join("")}
+        </div>
+      </div>
+
+      <!-- 3. TIME & SNOWFLAKE IDs -->
+      <div class="filter-card span-2 ${timeActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Time &amp; Snowflake IDs</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="time">Clear</button>
+        </div>
+        <div class="tw-time-tabs" role="group" aria-label="Twitter time mode">
+          <button type="button" class="mode-tab ${tw.time_mode === "none" ? "active" : ""}" data-tw-tmode="none">Any</button>
+          <button type="button" class="mode-tab ${tw.time_mode === "date" ? "active" : ""}" data-tw-tmode="date">Date (since/until)</button>
+          <button type="button" class="mode-tab ${tw.time_mode === "datetime" ? "active" : ""}" data-tw-tmode="datetime">Date + Time</button>
+          <button type="button" class="mode-tab ${tw.time_mode === "within" ? "active" : ""}" data-tw-tmode="within">Within Time</button>
+          <button type="button" class="mode-tab ${tw.time_mode === "unix" ? "active" : ""}" data-tw-tmode="unix">Unix Time</button>
+          <button type="button" class="mode-tab ${tw.time_mode === "snowflake" ? "active" : ""}" data-tw-tmode="snowflake">Snowflake ID</button>
+        </div>
+        <div id="tw-time-body">${renderTwitterTimeBody()}</div>
+        <div class="preset-strip">
+          <button type="button" class="preset-btn" data-tw-tpreset="1h">Last 1h</button>
+          <button type="button" class="preset-btn" data-tw-tpreset="24h">Last 24h</button>
+          <button type="button" class="preset-btn" data-tw-tpreset="7d">Last 7 days</button>
+          <button type="button" class="preset-btn" data-tw-tpreset="30d">Last 30 days</button>
+          <button type="button" class="preset-btn" data-tw-tpreset="thisyear">This year</button>
+        </div>
+      </div>
+
+      <!-- 4. TWEET TYPE & THREADS / QUOTES -->
+      <div class="filter-card ${typeActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Tweet Type &amp; Conversations</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="type">Clear</button>
+        </div>
+        <div class="pill-group" style="margin-bottom:10px;">
+          ${TW_TYPE_FILTERS.map(renderTriPill).join("")}
+          <button type="button" class="tri-pill ${tw.include_nativeretweets ? "is-include" : ""}" id="tw-btn-inc-nrt" title="include:nativeretweets — Include native retweets alongside regular tweets (~7-10d)">
+            <span class="tri-sign">${tw.include_nativeretweets ? "+" : "○"}</span>include:nativeretweets
+          </button>
+        </div>
+        <div class="stack-sm">
+          <div>
+            <label class="field-label" for="tw-conv-id">Thread / Conversation ID (<code>conversation_id:</code>)</label>
+            <input type="text" class="field-input mono" id="tw-conv-id" value="${escHtml(tw.conversation_id)}" placeholder="Tweet ID or paste status URL">
+          </div>
+          <div class="tw-grid-2">
+            <div>
+              <label class="field-label" for="tw-qt-id">Quotes of Tweet (<code>quoted_tweet_id:</code>)</label>
+              <input type="text" class="field-input mono" id="tw-qt-id" value="${escHtml(tw.quoted_tweet_id)}" placeholder="Tweet ID or URL">
+            </div>
+            <div>
+              <label class="field-label" for="tw-qu-id">Quotes of User ID (<code>quoted_user_id:</code>)</label>
+              <input type="text" class="field-input mono" id="tw-qu-id" value="${escHtml(tw.quoted_user_id)}" placeholder="Numeric User ID">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. ENGAGEMENT -->
+      <div class="filter-card ${engActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Engagement</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="engagement">Clear</button>
+        </div>
+        <div class="pill-group" style="margin-bottom:12px;">
+          ${renderTriPill({ key: "has_engagement", label: "Has Engagement (filter:has_engagement)", canNeg: true, desc: "Has replies, likes, or retweets — negate for zero-engagement tweets" })}
+        </div>
+        <div class="eng-row">
+          <span class="eng-label">Retweets</span>
+          <input type="number" min="0" class="field-input mono" id="tw-min-rt" value="${escHtml(tw.min_retweets)}" placeholder="Min (e.g. 5)" title="min_retweets:N">
+          <input type="number" min="0" class="field-input mono" id="tw-max-rt" value="${escHtml(tw.max_retweets)}" placeholder="Max (e.g. 500)" title="-min_retweets:N">
+        </div>
+        <div class="eng-row">
+          <span class="eng-label">Likes</span>
+          <input type="number" min="0" class="field-input mono" id="tw-min-fav" value="${escHtml(tw.min_faves)}" placeholder="Min (e.g. 10)" title="min_faves:N">
+          <input type="number" min="0" class="field-input mono" id="tw-max-fav" value="${escHtml(tw.max_faves)}" placeholder="Max (e.g. 500)" title="-min_faves:N">
+        </div>
+        <div class="eng-row">
+          <span class="eng-label">Replies</span>
+          <input type="number" min="0" class="field-input mono" id="tw-min-rep" value="${escHtml(tw.min_replies)}" placeholder="Min (e.g. 100)" title="min_replies:N">
+          <input type="number" min="0" class="field-input mono" id="tw-max-rep" value="${escHtml(tw.max_replies)}" placeholder="Max (e.g. 100)" title="-min_replies:N">
+        </div>
+      </div>
+
+      <!-- 6. MEDIA, MORE FILTERS & TWEETDECK PRESETS -->
+      <div class="filter-card span-2 ${mediaActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Media &amp; Content Filters <span class="tw-legend">(Off &rarr; +Include &rarr; −Exclude)</span></div>
+          <button type="button" class="fc-clear" data-tw-clear-card="media">Clear</button>
+        </div>
+        <div class="tw-subhead">Media</div>
+        <div class="pill-group">
+          ${TW_MEDIA_FILTERS.map(renderTriPill).join("")}
+        </div>
+        <div class="tw-subhead">More Filters</div>
+        <div class="pill-group">
+          ${TW_MORE_FILTERS.map(renderTriPill).join("")}
+        </div>
+        <div class="tw-subhead">TweetDeck Equivalents &amp; Quick Presets</div>
+        <div class="pill-group">
+          <button type="button" class="preset-btn" data-tw-preset="images">Tweets with Images</button>
+          <button type="button" class="preset-btn" data-tw-preset="videos">Videos</button>
+          <button type="button" class="preset-btn" data-tw-preset="anymedia">Any Media</button>
+          <button type="button" class="preset-btn" data-tw-preset="nonmedia_links">Non-Media Links</button>
+          <button type="button" class="preset-btn" data-tw-preset="originals">Originals Only</button>
+        </div>
+      </div>
+
+      <!-- 7. LOCATION (GEO) -->
+      <div class="filter-card span-2 ${geoActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Location (Geo)</div>
+          <button type="button" class="fc-clear" data-tw-clear-card="geo">Clear</button>
+        </div>
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="tw-near">Near Place (<code>near:</code>)</label>
+            <div class="row-gap" style="gap:6px;">
+              <input type="text" class="field-input" id="tw-near" value="${escHtml(tw.near)}" placeholder='e.g. san-francisco or The Hague' ${tw.near_me ? "disabled" : ""} style="flex:1;">
+              <button type="button" class="choice-pill ${tw.near_me ? "active" : ""}" id="tw-btn-near-me">near:me</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="tw-within-val">Within Radius (<code>within:</code> — pairs with <code>near:</code>)</label>
+            <div class="row-gap" style="gap:6px;">
+              <input type="number" min="1" class="field-input mono" id="tw-within-val" value="${escHtml(tw.within_val)}" placeholder="e.g. 10" style="flex:1;">
+              <select class="field-select" id="tw-within-unit" style="width:90px;">
+                <option value="km" ${tw.within_unit === "km" ? "selected" : ""}>km</option>
+                <option value="mi" ${tw.within_unit === "mi" ? "selected" : ""}>mi</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="tw-geocode">Exact Geocode (<code>geocode:lat,long,radius</code>)</label>
+            <input type="text" class="field-input mono" id="tw-geocode" value="${escHtml(tw.geocode)}" placeholder="e.g. 37.7764685,-122.4172004,10km">
+          </div>
+          <div>
+            <label class="field-label" for="tw-place">Place Object ID (<code>place:</code> — USA: <code>96683cc9126741d1</code>)</label>
+            <div class="input-prefix-row">
+              <input type="text" class="field-input mono" id="tw-place" value="${escHtml(tw.place)}" placeholder="e.g. 96683cc9126741d1">
+              <button type="button" class="btn btn-sm" data-tw-save="tw_place:place" title="Bookmark Place ID">Save</button>
+            </div>
+            ${twQuickEntitiesHtml("tw_place", "place")}
+          </div>
+        </div>
+      </div>`;
+
+    bindTwitterFilterEvents();
+  }
+
+  function bindTwitterFilterEvents() {
+    const bindInput = (id, key, transform) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        let v = el.value;
+        if (transform) {
+          const next = transform(v);
+          if (next !== null && next !== undefined && next !== v) {
+            el.value = next;
+            v = next;
+          }
+        }
+        tw[key] = v;
+        updateAllUI();
+      });
+    };
+    const bindSelect = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => { tw[key] = el.value; updateAllUI(); });
+    };
+
+    bindInput("tw-exact-phrase", "exact_phrase");
+    bindInput("tw-any-words", "any_words");
+    bindInput("tw-exclude-words", "exclude_words");
+    bindInput("tw-force-terms", "force_terms");
+    bindInput("tw-hashtags", "hashtags");
+    bindInput("tw-url", "url");
+    bindSelect("tw-lang", "lang");
+
+    bindInput("tw-from", "from", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const h = twExtractHandle(v);
+        if (h) { showToast(`Extracted @${h}`); return h; }
+      }
+      return v;
+    });
+    bindInput("tw-to", "to", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const h = twExtractHandle(v);
+        if (h) { showToast(`Extracted @${h}`); return h; }
+      }
+      return v;
+    });
+    bindInput("tw-mention", "mention", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const h = twExtractHandle(v);
+        if (h) { showToast(`Extracted @${h}`); return h; }
+      }
+      return v;
+    });
+    bindInput("tw-list", "list", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const l = twExtractList(v);
+        if (l) { showToast(`Extracted list:${l}`); return l; }
+      }
+      return v;
+    });
+
+    const mOnly = document.getElementById("tw-mention-only");
+    if (mOnly) mOnly.addEventListener("change", () => { tw.mention_only = mOnly.checked; updateAllUI(); });
+
+    // Negation toggles
+    document.querySelectorAll("[data-tw-neg]").forEach(b => {
+      b.addEventListener("click", () => {
+        const k = b.getAttribute("data-tw-neg");
+        tw[k] = !tw[k];
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+
+    // Tri-state filter pills
+    document.querySelectorAll("[data-tw-tri]").forEach(b => {
+      b.addEventListener("click", () => {
+        const k = b.getAttribute("data-tw-tri");
+        const canNeg = b.getAttribute("data-can-neg") === "1";
+        const cur = tw.filters[k] || 0;
+        if (cur === 0) tw.filters[k] = 1;
+        else if (cur === 1 && canNeg) tw.filters[k] = -1;
+        else delete tw.filters[k];
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+
+    const btnIncNrt = document.getElementById("tw-btn-inc-nrt");
+    if (btnIncNrt) btnIncNrt.addEventListener("click", () => { tw.include_nativeretweets = !tw.include_nativeretweets; renderFiltersGrid(); updateAllUI(); });
+
+    // Time mode tabs & inputs
+    document.querySelectorAll("[data-tw-tmode]").forEach(b => {
+      b.addEventListener("click", () => { tw.time_mode = b.getAttribute("data-tw-tmode"); renderFiltersGrid(); updateAllUI(); });
+    });
+    document.querySelectorAll("[data-tw-tpreset]").forEach(b => {
+      b.addEventListener("click", () => {
+        const p = b.getAttribute("data-tw-tpreset");
+        const today = new Date();
+        if (p === "1h") { tw.time_mode = "within"; tw.within_time_val = "1"; tw.within_time_unit = "h"; }
+        else if (p === "24h") { tw.time_mode = "within"; tw.within_time_val = "24"; tw.within_time_unit = "h"; }
+        else if (p === "7d") { tw.time_mode = "within"; tw.within_time_val = "7"; tw.within_time_unit = "d"; }
+        else if (p === "30d") {
+          const s = new Date(today); s.setDate(s.getDate() - 30);
+          tw.time_mode = "date"; tw.since = fmtYMD(s); tw.until = "";
+        } else if (p === "thisyear") {
+          tw.time_mode = "date"; tw.since = `${today.getFullYear()}-01-01`; tw.until = "";
+        }
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+    document.querySelectorAll("[data-tw-wt]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [v, u] = b.getAttribute("data-tw-wt").split(",");
+        tw.within_time_val = v; tw.within_time_unit = u;
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+    bindInput("tw-since", "since");
+    bindInput("tw-until", "until");
+    bindInput("tw-since-dt", "since_dt");
+    bindInput("tw-until-dt", "until_dt");
+    bindSelect("tw-dt-tz", "dt_tz");
+    bindInput("tw-within-time-val", "within_time_val");
+    bindSelect("tw-within-time-unit", "within_time_unit");
+    bindInput("tw-since-time", "since_time");
+    bindInput("tw-until-time", "until_time");
+    bindInput("tw-since-id", "since_id", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const id = twExtractStatusId(v);
+        if (id) { showToast(`Extracted Tweet ID ${id}`); return id; }
+      }
+      return v;
+    });
+    bindInput("tw-max-id", "max_id", v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const id = twExtractStatusId(v);
+        if (id) { showToast(`Extracted Tweet ID ${id}`); return id; }
+      }
+      return v;
+    });
+    const btnOpenSf = document.getElementById("btn-open-sf-tool");
+    if (btnOpenSf) btnOpenSf.addEventListener("click", () => openDrawer("uid"));
+
+    // Thread & Quote IDs
+    const extractStatus = v => {
+      if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+        const id = twExtractStatusId(v);
+        if (id) { showToast(`Extracted Tweet ID ${id}`); return id; }
+      }
+      return v;
+    };
+    bindInput("tw-conv-id", "conversation_id", extractStatus);
+    bindInput("tw-qt-id", "quoted_tweet_id", extractStatus);
+    bindInput("tw-qu-id", "quoted_user_id");
+
+    // Engagement
+    bindInput("tw-min-rt", "min_retweets");
+    bindInput("tw-max-rt", "max_retweets");
+    bindInput("tw-min-fav", "min_faves");
+    bindInput("tw-max-fav", "max_faves");
+    bindInput("tw-min-rep", "min_replies");
+    bindInput("tw-max-rep", "max_replies");
+
+    // Geo
+    bindInput("tw-near", "near");
+    const btnNearMe = document.getElementById("tw-btn-near-me");
+    if (btnNearMe) btnNearMe.addEventListener("click", () => { tw.near_me = !tw.near_me; renderFiltersGrid(); updateAllUI(); });
+    bindInput("tw-within-val", "within_val");
+    bindSelect("tw-within-unit", "within_unit");
+    bindInput("tw-geocode", "geocode");
+    bindInput("tw-place", "place");
+
+    // TweetDeck Presets
+    document.querySelectorAll("[data-tw-preset]").forEach(b => {
+      b.addEventListener("click", () => {
+        const p = b.getAttribute("data-tw-preset");
+        if (p === "images") tw.filters.images = 1;
+        else if (p === "videos") tw.filters.videos = 1;
+        else if (p === "anymedia") tw.raw_extra = "(filter:images OR filter:videos)";
+        else if (p === "nonmedia_links") { tw.filters.links = 1; tw.filters.media = -1; }
+        else if (p === "originals") { tw.filters.nativeretweets = -1; tw.filters.replies = -1; }
+        renderFiltersGrid(); updateAllUI();
+        showToast("Applied preset");
+      });
+    });
+
+    // Quick-fill & Quick-save for Twitter Saved IDs
+    document.querySelectorAll("[data-tw-qfill]").forEach(b => {
+      b.addEventListener("click", () => {
+        tw[b.getAttribute("data-tw-qfill")] = b.getAttribute("data-qid");
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+    document.querySelectorAll("[data-tw-save]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [type, field] = b.getAttribute("data-tw-save").split(":");
+        const val = (tw[field] || "").trim().replace(/^@+/, "");
+        if (!val) return showToast("Enter a value first");
+        document.getElementById("ent-id").value = val;
+        document.getElementById("ent-type").value = type;
+        openDrawer("entities");
+        document.getElementById("ent-label").focus();
+      });
+    });
+
+    // Card Clear buttons
+    document.querySelectorAll("[data-tw-clear-card]").forEach(b => {
+      b.addEventListener("click", () => clearTwitterCard(b.getAttribute("data-tw-clear-card")));
+    });
+  }
+
+  function clearTwitterCard(card) {
+    if (card === "content") {
+      tw.exact_phrase = ""; tw.any_words = ""; tw.exclude_words = ""; tw.force_terms = "";
+      tw.hashtags = ""; tw.url = ""; tw.url_neg = false; tw.lang = ""; tw.lang_neg = false;
+    } else if (card === "users") {
+      tw.from = ""; tw.from_neg = false; tw.to = ""; tw.to_neg = false;
+      tw.mention = ""; tw.mention_only = false; tw.list = "";
+      TW_USER_FILTERS.forEach(f => delete tw.filters[f.key]);
+    } else if (card === "time") {
+      tw.time_mode = "none"; tw.since = ""; tw.until = ""; tw.since_dt = ""; tw.until_dt = "";
+      tw.within_time_val = ""; tw.since_time = ""; tw.until_time = ""; tw.since_id = ""; tw.max_id = "";
+    } else if (card === "type") {
+      tw.include_nativeretweets = false; tw.conversation_id = ""; tw.quoted_tweet_id = ""; tw.quoted_user_id = "";
+      TW_TYPE_FILTERS.forEach(f => delete tw.filters[f.key]);
+    } else if (card === "engagement") {
+      delete tw.filters.has_engagement;
+      tw.min_retweets = ""; tw.max_retweets = ""; tw.min_faves = ""; tw.max_faves = ""; tw.min_replies = ""; tw.max_replies = "";
+    } else if (card === "media") {
+      tw.raw_extra = "";
+      TW_MEDIA_FILTERS.forEach(f => delete tw.filters[f.key]);
+      TW_MORE_FILTERS.forEach(f => delete tw.filters[f.key]);
+    } else if (card === "geo") {
+      tw.near = ""; tw.near_me = false; tw.within_val = ""; tw.geocode = ""; tw.place = "";
+    }
+    renderFiltersGrid(); updateAllUI();
+  }
+
+  function clearTwitterChip(key) {
+    if (key.startsWith("tw_filter:")) {
+      delete tw.filters[key.slice("tw_filter:".length)];
+    } else if (key === "tw_near") {
+      tw.near = ""; tw.near_me = false;
+    } else if (key === "tw_within") {
+      tw.within_val = "";
+    } else if (key === "tw_within_time") {
+      tw.within_time_val = "";
+    } else if (key === "tw_include_nrt") {
+      tw.include_nativeretweets = false;
+    } else {
+      const prop = key.replace(/^tw_/, "");
+      if (prop in tw) tw[prop] = "";
+    }
+    renderFiltersGrid(); updateAllUI();
+  }
+
   function renderFiltersGrid() {
+    if (currentPlatform === "twitter") {
+      renderTwitterFiltersGrid();
+      return;
+    }
     const grid = document.getElementById("filters-grid");
     const groups = ENDPOINTS[state.endpoint].groups;
     let html = "";
@@ -2839,6 +4443,10 @@
   }
 
   function clearFilter(key) {
+    if (key.startsWith("tw_")) {
+      clearTwitterChip(key);
+      return;
+    }
     if (key === "post_toggles") { state.chrono_sort = false; state.interacted_posts = false; }
     else if (key === "chrono_sort") state.chrono_sort = false;
     else if (key === "interacted_posts") state.interacted_posts = false;
@@ -2859,15 +4467,17 @@
   }
 
   function updateAllUI() {
-    const out = generateOutput();
-    const isModern = state.url_format === "modern";
-    const pretty = document.getElementById("chk-pretty-json").checked;
+    const isTw = currentPlatform === "twitter";
+    const out = isTw ? generateTwitterOutput() : generateOutput();
+    const curKw = isTw ? tw.keyword : state.keyword;
 
     document.getElementById("ep-path-hint").textContent = out.path;
-    document.getElementById("btn-open-fb").href = out.url;
-    document.getElementById("btn-clear-kw").classList.toggle("hidden", !state.keyword);
-    document.getElementById("btn-quote-kw").classList.toggle("active", isQuoted(state.keyword));
-    document.getElementById("btn-reset-all").classList.toggle("hidden", !state.keyword && out.filterCount === 0);
+    const openBtn = document.getElementById("btn-open-fb");
+    openBtn.href = out.url;
+    openBtn.textContent = isTw ? "Search X / Twitter ↗" : "Search Facebook ↗";
+    document.getElementById("btn-clear-kw").classList.toggle("hidden", !curKw);
+    document.getElementById("btn-quote-kw").classList.toggle("active", isQuoted(curKw));
+    document.getElementById("btn-reset-all").classList.toggle("hidden", !curKw && out.filterCount === 0);
 
     const chipsEl = document.getElementById("active-chips");
     if (out.chips.length > 0) {
@@ -2889,16 +4499,32 @@
       warnEl.classList.add("hidden");
     }
 
-    document.getElementById("inspector-summary").textContent =
-      `Inspect Query • ${out.path} • ${out.filterCount} filter${out.filterCount === 1 ? "" : "s"} (${isModern ? "Modern :0" : "Legacy 2019"})`;
-    document.getElementById("out-url").textContent = out.url;
-    document.getElementById("out-json").textContent = out.compactJson
-      ? (pretty ? JSON.stringify(out.filters, null, 2) : out.compactJson)
-      : "{}";
-    document.getElementById("out-b64").textContent = out.b64 || "(no filters)";
-    document.getElementById("b64-label").textContent = isModern
-      ? "Base64 Payload (Padded, URL-Encoded as %3D)"
-      : "Base64 Payload (Padding Stripped)";
+    if (isTw) {
+      const prevEl = document.getElementById("tw-query-preview");
+      if (out.query) prevEl.textContent = out.query;
+      else prevEl.innerHTML = `<span class="query-preview-empty">Enter keywords or select operators below to build a Twitter/X query…</span>`;
+      const opEl = document.getElementById("tw-op-counter");
+      opEl.textContent = `${out.opCount} op${out.opCount === 1 ? "" : "s"}`;
+      opEl.classList.toggle("is-warn", out.opCount > 22);
+
+      document.getElementById("inspector-summary").textContent =
+        `Inspect Query • ${out.path} • ${out.opCount} operator${out.opCount === 1 ? "" : "s"}`;
+      document.getElementById("out-tw-url").textContent = out.url;
+      document.getElementById("out-tw-query").textContent = out.query || "(empty query)";
+    } else {
+      const isModern = state.url_format === "modern";
+      const pretty = document.getElementById("chk-pretty-json").checked;
+      document.getElementById("inspector-summary").textContent =
+        `Inspect Query • ${out.path} • ${out.filterCount} filter${out.filterCount === 1 ? "" : "s"} (${isModern ? "Modern :0" : "Legacy 2019"})`;
+      document.getElementById("out-url").textContent = out.url;
+      document.getElementById("out-json").textContent = out.compactJson
+        ? (pretty ? JSON.stringify(out.filters, null, 2) : out.compactJson)
+        : "{}";
+      document.getElementById("out-b64").textContent = out.b64 || "(no filters)";
+      document.getElementById("b64-label").textContent = isModern
+        ? "Base64 Payload (Padded, URL-Encoded as %3D)"
+        : "Base64 Payload (Padding Stripped)";
+    }
   }
 
   // =========================================================================
@@ -2906,8 +4532,8 @@
   // =========================================================================
   const DRAWER_TITLES = {
     entities: "Saved Entity IDs",
-    decoder: "URL / Base64 Decoder",
-    uid: "Offline UID Extractor",
+    decoder: "URL & Query Decoder",
+    uid: "IDs & Snowflake Converter",
     log: "Investigation Audit Log",
     guide: "Field Guide"
   };
@@ -2951,15 +4577,23 @@
     wrap.querySelectorAll("[data-use-ent]").forEach(b => {
       b.onclick = () => {
         const ent = list[Number(b.getAttribute("data-use-ent"))];
-        if (ent.type === "location") {
-          if (!ENDPOINTS[state.endpoint].groups.includes("rp_location")) switchEndpoint("top");
-          state.location_id = ent.id;
-        } else if (ent.type === "author") {
-          if (!ENDPOINTS[state.endpoint].groups.includes("rp_author")) switchEndpoint("top");
-          state.author_mode = "author"; state.author_id = ent.id;
-        } else if (ent.type === "group") {
-          if (!ENDPOINTS[state.endpoint].groups.includes("rp_group")) switchEndpoint("top");
-          state.group_mode = "group_posts"; state.group_id = ent.id;
+        if (ent.type === "tw_user" || ent.type === "tw_list" || ent.type === "tw_place") {
+          if (currentPlatform !== "twitter") switchPlatform("twitter");
+          if (ent.type === "tw_user") tw.from = ent.id.replace(/^@+/, "");
+          else if (ent.type === "tw_list") tw.list = ent.id;
+          else if (ent.type === "tw_place") tw.place = ent.id;
+        } else {
+          if (currentPlatform !== "facebook") switchPlatform("facebook");
+          if (ent.type === "location") {
+            if (!ENDPOINTS[state.endpoint].groups.includes("rp_location")) switchEndpoint("top");
+            state.location_id = ent.id;
+          } else if (ent.type === "author") {
+            if (!ENDPOINTS[state.endpoint].groups.includes("rp_author")) switchEndpoint("top");
+            state.author_mode = "author"; state.author_id = ent.id;
+          } else if (ent.type === "group") {
+            if (!ENDPOINTS[state.endpoint].groups.includes("rp_group")) switchEndpoint("top");
+            state.group_mode = "group_posts"; state.group_id = ent.id;
+          }
         }
         renderFiltersGrid();
         updateAllUI();
@@ -2978,12 +4612,13 @@
   }
 
   function appendLog() {
-    const out = generateOutput();
+    const isTw = currentPlatform === "twitter";
+    const out = isTw ? generateTwitterOutput() : generateOutput();
     const list = loadLog();
     list.unshift({
       timestamp_utc: new Date().toISOString(),
       endpoint: out.path,
-      keyword: state.keyword.trim(),
+      keyword: isTw ? out.query : state.keyword.trim(),
       filters: out.chips.map(c => c.label).join("; ") || "None",
       url: out.url
     });
@@ -3125,11 +4760,48 @@
 
   function switchEndpoint(ep) {
     state.endpoint = ep;
-    document.querySelectorAll(".ep-pill").forEach(b => {
+    document.querySelectorAll("#fb-ep-pills .ep-pill").forEach(b => {
       const act = b.getAttribute("data-endpoint") === ep;
       b.classList.toggle("active", act);
       b.setAttribute("aria-selected", act ? "true" : "false");
     });
+    renderFiltersGrid();
+    updateAllUI();
+  }
+
+  function switchTwTab(tab) {
+    tw.tab = tab;
+    document.querySelectorAll("#tw-ep-pills .ep-pill").forEach(b => {
+      const act = b.getAttribute("data-tw-tab") === tab;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    updateAllUI();
+  }
+
+  function switchPlatform(platform) {
+    currentPlatform = platform === "twitter" ? "twitter" : "facebook";
+    const isTw = currentPlatform === "twitter";
+    localStorage.setItem(STORAGE_PLATFORM, currentPlatform);
+
+    document.getElementById("brand-name").textContent = isTw ? "X-OSINT" : "FB-OSINT";
+    document.querySelectorAll(".platform-btn").forEach(b => {
+      const act = b.getAttribute("data-platform") === currentPlatform;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+
+    document.getElementById("fb-ep-pills").classList.toggle("hidden", isTw);
+    document.getElementById("tw-ep-pills").classList.toggle("hidden", !isTw);
+    document.getElementById("tw-query-bar").classList.toggle("hidden", !isTw);
+    document.getElementById("fb-inspector-pane").classList.toggle("hidden", isTw);
+    document.getElementById("tw-inspector-pane").classList.toggle("hidden", !isTw);
+
+    kwInput.value = isTw ? tw.keyword : state.keyword;
+    kwInput.placeholder = isTw
+      ? 'Keywords or boolean query (e.g. (puppy OR kitten) (sweet OR cute), or raw operators)...'
+      : 'Search keywords (e.g. arakan army, checkpoint, or non-Latin text)...';
+
     renderFiltersGrid();
     updateAllUI();
   }
@@ -3143,6 +4815,20 @@
   }
 
   function resetAllState() {
+    if (currentPlatform === "twitter") {
+      const host = tw.host;
+      const useExcl = tw.use_exclude_alias;
+      tw = makeInitialTwState();
+      tw.host = host;
+      tw.use_exclude_alias = useExcl;
+      document.querySelectorAll("#tw-ep-pills .ep-pill").forEach(b => {
+        const act = b.getAttribute("data-tw-tab") === "top";
+        b.classList.toggle("active", act);
+        b.setAttribute("aria-selected", act ? "true" : "false");
+      });
+      document.getElementById("input-keyword").value = "";
+      return;
+    }
     state.keyword = "";
     state.chrono_sort = false; state.author_mode = ""; state.author_id = ""; state.author_photo_url = "";
     state.interacted_posts = false; state.group_mode = ""; state.group_id = "";
@@ -3153,6 +4839,18 @@
   }
 
   function launchSearch(e) {
+    if (currentPlatform === "twitter") {
+      const out = generateTwitterOutput();
+      if (!out.query) {
+        if (e) e.preventDefault();
+        kwInput.focus();
+        showToast("Enter a keyword or select an operator first");
+        return;
+      }
+      appendLog();
+      if (!e) window.open(out.url, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!state.keyword.trim()) {
       if (e) e.preventDefault();
       kwInput.focus();
@@ -3163,24 +4861,35 @@
     if (!e) window.open(generateOutput().url, "_blank", "noopener,noreferrer");
   }
 
-  // Endpoint pills
-  document.querySelectorAll(".ep-pill").forEach(b => b.addEventListener("click", () => switchEndpoint(b.getAttribute("data-endpoint"))));
+  // Platform & Endpoint pills
+  document.querySelectorAll(".platform-btn").forEach(b => b.addEventListener("click", () => switchPlatform(b.getAttribute("data-platform"))));
+  document.querySelectorAll("#fb-ep-pills .ep-pill").forEach(b => b.addEventListener("click", () => switchEndpoint(b.getAttribute("data-endpoint"))));
+  document.querySelectorAll("#tw-ep-pills .ep-pill").forEach(b => b.addEventListener("click", () => switchTwTab(b.getAttribute("data-tw-tab"))));
 
   // Keyword input & exact phrase toggle
   const kwInput = document.getElementById("input-keyword");
-  kwInput.addEventListener("input", () => { state.keyword = kwInput.value; updateAllUI(); });
+  kwInput.addEventListener("input", () => {
+    if (currentPlatform === "twitter") tw.keyword = kwInput.value;
+    else state.keyword = kwInput.value;
+    updateAllUI();
+  });
   kwInput.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); launchSearch(); }
   });
   document.getElementById("btn-quote-kw").addEventListener("click", () => {
-    const t = state.keyword.trim();
+    const cur = currentPlatform === "twitter" ? tw.keyword : state.keyword;
+    const t = cur.trim();
     if (!t) { kwInput.focus(); return showToast("Type a phrase to wrap in quotes"); }
-    state.keyword = isQuoted(t) ? t.slice(1, -1) : `"${t}"`;
-    kwInput.value = state.keyword;
+    const next = isQuoted(t) ? t.slice(1, -1) : `"${t}"`;
+    if (currentPlatform === "twitter") tw.keyword = next;
+    else state.keyword = next;
+    kwInput.value = next;
     updateAllUI();
   });
   document.getElementById("btn-clear-kw").addEventListener("click", () => {
-    state.keyword = ""; kwInput.value = ""; kwInput.focus(); updateAllUI();
+    if (currentPlatform === "twitter") tw.keyword = "";
+    else state.keyword = "";
+    kwInput.value = ""; kwInput.focus(); updateAllUI();
   });
   document.getElementById("btn-reset-all").addEventListener("click", () => {
     resetAllState(); renderFiltersGrid(); updateAllUI(); showToast("Cleared search");
@@ -3188,7 +4897,10 @@
 
   // Main CTAs
   document.getElementById("btn-open-fb").addEventListener("click", launchSearch);
-  document.getElementById("btn-copy-url").addEventListener("click", () => copyText(generateOutput().url, "Search URL copied"));
+  document.getElementById("btn-copy-url").addEventListener("click", () => {
+    const url = currentPlatform === "twitter" ? generateTwitterOutput().url : generateOutput().url;
+    copyText(url, "Search URL copied");
+  });
   document.getElementById("btn-copy-url-2").addEventListener("click", () => copyText(generateOutput().url, "Search URL copied"));
   document.getElementById("btn-copy-json").addEventListener("click", () => copyText(generateOutput().compactJson || "{}", "Compact JSON copied"));
   document.getElementById("btn-copy-b64").addEventListener("click", () => {
@@ -3196,6 +4908,17 @@
     if (!b) return showToast("No filters to copy");
     copyText(b, "Base64 copied");
   });
+  document.getElementById("btn-copy-tw-query").addEventListener("click", () => {
+    const q = generateTwitterOutput().query;
+    if (!q) return showToast("No query to copy");
+    copyText(q, "Twitter query copied");
+  });
+  document.getElementById("btn-copy-tw-query-2").addEventListener("click", () => {
+    const q = generateTwitterOutput().query;
+    if (!q) return showToast("No query to copy");
+    copyText(q, "Twitter query copied");
+  });
+  document.getElementById("btn-copy-tw-url-2").addEventListener("click", () => copyText(generateTwitterOutput().url, "Search URL copied"));
   document.getElementById("btn-log-query").addEventListener("click", () => { appendLog(); showToast("Saved to Audit Log"); });
 
   // Inspector toggle & format
@@ -3207,6 +4930,17 @@
   });
   document.querySelectorAll("[data-urlformat]").forEach(b => b.addEventListener("click", () => setUrlFormat(b.getAttribute("data-urlformat"))));
   document.getElementById("chk-pretty-json").addEventListener("change", updateAllUI);
+  document.querySelectorAll("[data-twhost]").forEach(b => {
+    b.addEventListener("click", () => {
+      tw.host = b.getAttribute("data-twhost");
+      document.querySelectorAll("[data-twhost]").forEach(x => x.classList.toggle("active", x.getAttribute("data-twhost") === tw.host));
+      updateAllUI();
+    });
+  });
+  document.getElementById("chk-tw-exclude-alias").addEventListener("change", e => {
+    tw.use_exclude_alias = e.target.checked;
+    updateAllUI();
+  });
 
   // Drawer wiring
   document.querySelectorAll("[data-open-drawer]").forEach(b => b.addEventListener("click", () => openDrawer(b.getAttribute("data-open-drawer"))));
@@ -3216,26 +4950,32 @@
 
   // Saved Entities
   document.getElementById("ent-id").addEventListener("input", e => {
-    if (/facebook\.com/i.test(e.target.value)) {
-      const id = extractSingleUid(e.target.value);
+    const v = e.target.value;
+    if (/facebook\.com/i.test(v)) {
+      const id = extractSingleUid(v);
       if (id) { e.target.value = id; showToast(`Extracted ID ${id}`); }
+    } else if (/(?:twitter\.com|x\.com)\//i.test(v)) {
+      const l = twExtractList(v);
+      if (l) { e.target.value = l; document.getElementById("ent-type").value = "tw_list"; showToast(`Extracted list:${l}`); return; }
+      const h = twExtractHandle(v);
+      if (h) { e.target.value = h; document.getElementById("ent-type").value = "tw_user"; showToast(`Extracted @${h}`); }
     }
   });
   document.getElementById("btn-save-entity").addEventListener("click", () => {
     const label = document.getElementById("ent-label").value.trim();
-    const id = document.getElementById("ent-id").value.trim();
+    const id = document.getElementById("ent-id").value.trim().replace(/^@+/, "");
     const type = document.getElementById("ent-type").value;
-    if (!label || !id) return showToast("Enter both a name and numeric ID");
+    if (!label || !id) return showToast("Enter both a name and ID / handle");
     const list = loadEntities();
     list.unshift({ label, id, type });
     saveEntities(list);
     renderFiltersGrid();
     document.getElementById("ent-label").value = "";
     document.getElementById("ent-id").value = "";
-    showToast("Saved entity ID");
+    showToast("Saved entity");
   });
   document.getElementById("btn-export-ent").addEventListener("click", () => {
-    downloadFile("fb-osint-entities.json", JSON.stringify(loadEntities(), null, 2), "application/json");
+    downloadFile("osint-entities.json", JSON.stringify(loadEntities(), null, 2), "application/json");
   });
   document.getElementById("input-import-ent").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
@@ -3253,25 +4993,106 @@
     r.readAsText(f); e.target.value = "";
   });
 
-  // Decoder
+  // Unified Decoder (Facebook URL/Base64 + Twitter/X URL/Query)
   function runDecode(andLoad) {
+    const raw = document.getElementById("decoder-input").value.trim();
+    if (!raw) return showToast("Paste a Facebook or Twitter/X search URL first");
+    const isTwInput =
+      /^https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\//i.test(raw) ||
+      (!/^https?:\/\//i.test(raw) && !/^[A-Za-z0-9+/=_-]{20,}$/.test(raw) && /(?:from|to|list|filter|include|exclude|since|until|min_faves|min_retweets|min_replies|lang|url|near|geocode|place|source|card_name|conversation_id|quoted_tweet_id):/i.test(raw));
+
+    if (isTwInput) {
+      try {
+        const res = decodeTwitterUrlOrQuery(raw);
+        document.getElementById("decoder-result-wrap").classList.remove("hidden");
+        document.getElementById("decoder-output").textContent = JSON.stringify({
+          platform: "twitter",
+          host: res.host,
+          tab: res.tab,
+          rawQuery: res.rawQuery,
+          operators: res.operators,
+          remainingKeywords: res.remainingKeywords
+        }, null, 2);
+        if (andLoad) {
+          tw = res.state;
+          document.querySelectorAll("[data-twhost]").forEach(x => x.classList.toggle("active", x.getAttribute("data-twhost") === tw.host));
+          document.getElementById("chk-tw-exclude-alias").checked = tw.use_exclude_alias;
+          switchPlatform("twitter");
+          switchTwTab(tw.tab);
+          closeDrawer();
+          showToast("Loaded Twitter/X query");
+        }
+      } catch (err) {
+        showToast("Decode failed: " + err.message);
+      }
+      return;
+    }
+
     try {
-      const res = decodeUrlOrB64(document.getElementById("decoder-input").value);
+      const res = decodeUrlOrB64(raw);
       document.getElementById("decoder-result-wrap").classList.remove("hidden");
       document.getElementById("decoder-output").textContent = JSON.stringify({
+        platform: "facebook",
         endpoint: res.profileId ? `/profile/${res.profileId}/search` : (res.endpoint ? `/search/${res.endpoint}` : "(none)"),
         ...(res.profileId ? { profileId: res.profileId } : {}),
         format: res.detectedFormat || "(none)",
         keyword: res.keyword,
         filters: res.expanded
       }, null, 2);
-      if (andLoad) loadDecoded(res);
+      if (andLoad) {
+        if (currentPlatform !== "facebook") switchPlatform("facebook");
+        loadDecoded(res);
+      }
     } catch (err) {
       showToast("Decode failed: " + err.message);
     }
   }
   document.getElementById("btn-decode-only").addEventListener("click", () => runDecode(false));
   document.getElementById("btn-decode-load").addEventListener("click", () => runDecode(true));
+
+  // Twitter Snowflake Converter
+  let lastGeneratedSnowflake = "";
+  document.getElementById("btn-sf-to-date").addEventListener("click", () => {
+    const raw = document.getElementById("sf-tweet-id").value.trim();
+    const id = twExtractStatusId(raw) || raw;
+    try {
+      const res = snowflakeToUtc(id);
+      document.getElementById("sf-date-out").textContent = `UTC: ${res.iso} (epoch ms: ${res.ms})`;
+    } catch (err) {
+      document.getElementById("sf-date-out").textContent = err.message;
+    }
+  });
+  document.getElementById("btn-date-to-sf").addEventListener("click", () => {
+    const val = document.getElementById("sf-utc-input").value;
+    if (!val) return showToast("Pick a UTC date and time first");
+    const iso = val.length === 16 ? `${val}:00Z` : `${val}Z`;
+    const ms = Date.parse(iso);
+    if (isNaN(ms)) return showToast("Invalid date/time");
+    try {
+      const sf = utcToSnowflake(ms);
+      lastGeneratedSnowflake = sf;
+      document.getElementById("sf-id-out").textContent = `Snowflake ID: ${sf}`;
+      document.getElementById("sf-apply-row").classList.remove("hidden");
+    } catch (err) {
+      document.getElementById("sf-id-out").textContent = err.message;
+      document.getElementById("sf-apply-row").classList.add("hidden");
+    }
+  });
+  document.getElementById("btn-sf-copy").addEventListener("click", () => {
+    if (lastGeneratedSnowflake) copyText(lastGeneratedSnowflake, "Snowflake ID copied");
+  });
+  document.getElementById("btn-sf-use-since").addEventListener("click", () => {
+    if (!lastGeneratedSnowflake) return;
+    tw.time_mode = "snowflake"; tw.since_id = lastGeneratedSnowflake;
+    switchPlatform("twitter"); closeDrawer();
+    showToast(`Applied since_id:${lastGeneratedSnowflake}`);
+  });
+  document.getElementById("btn-sf-use-max").addEventListener("click", () => {
+    if (!lastGeneratedSnowflake) return;
+    tw.time_mode = "snowflake"; tw.max_id = lastGeneratedSnowflake;
+    switchPlatform("twitter"); closeDrawer();
+    showToast(`Applied max_id:${lastGeneratedSnowflake}`);
+  });
 
   // UID Extractor
   document.getElementById("btn-extract-uid").addEventListener("click", () => {
@@ -3359,8 +5180,12 @@
   document.getElementById("nav-log-count").textContent = String(loadLog().length);
   renderEntitiesDrawer();
   renderLogDrawer();
-  renderFiltersGrid();
-  updateAllUI();
+  const initPlatform = (location.hash === "#twitter" || location.hash === "#x")
+    ? "twitter"
+    : (location.hash === "#facebook" || location.hash === "#fb")
+      ? "facebook"
+      : (localStorage.getItem(STORAGE_PLATFORM) || "facebook");
+  switchPlatform(initPlatform);
 })();
 </script>
 </body>
