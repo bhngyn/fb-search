@@ -1,0 +1,4 @@
+*.mhtml
+*.pdf
+.claude/
+.DS_Store

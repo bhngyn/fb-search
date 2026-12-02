@@ -1,0 +1,3367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>FB-OSINT — Facebook Investigative Search Builder</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f1f4f9;
+    --surface-hover: #e7edf6;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-ring: rgba(37, 99, 235, 0.14);
+    --accent-border: #bfdbfe;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b0f17;
+    --surface: #121824;
+    --surface-2: #192131;
+    --surface-hover: #212c40;
+    --border: #232f44;
+    --border-strong: #32425c;
+    --text: #f1f5f9;
+    --text-2: #94a3b8;
+    --text-3: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --accent-ring: rgba(59, 130, 246, 0.24);
+    --accent-border: rgba(59, 130, 246, 0.36);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.12);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --warn-border: rgba(251, 191, 36, 0.3);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.12);
+    --code-bg: #070a10;
+    --code-text: #dbeafe;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.36);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Navigation */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .topbar-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 15.5px;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .offline-dot {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--success);
+    background: var(--success-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .offline-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-2);
+    padding: 6px 10px;
+    border-radius: var(--radius-xs);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+
+  .nav-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .count-pill {
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 20px 36px;
+    flex: 1;
+  }
+
+  /* Hero Search Card */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .endpoint-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ep-pills {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ep-pill {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 7px 15px;
+    border-radius: var(--radius-xs);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .ep-pill:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  .ep-pill.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .ep-path-hint {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-3);
+    display: none;
+  }
+
+  @media (min-width: 600px) {
+    .ep-path-hint { display: inline; }
+  }
+
+  .search-bar-wrap {
+    padding: 18px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 680px) {
+    .search-row { flex-direction: column; }
+  }
+
+  .search-input-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input-box svg {
+    position: absolute;
+    left: 14px;
+    width: 17px;
+    height: 17px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 74px 12px 41px;
+    font-size: 15px;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: all 0.15s ease;
+  }
+
+  .search-input:focus {
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+  }
+
+  .search-inline-tools {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .inline-icon-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-3);
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s ease;
+  }
+
+  .inline-icon-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .inline-icon-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: var(--surface-2); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    padding: 8px 18px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-2);
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: transparent;
+    background: var(--danger-soft);
+  }
+
+  .btn-danger:hover { border-color: var(--danger); }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Active Filter Summary Strip */
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    min-height: 26px;
+  }
+
+  .chips-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .active-chip button {
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    opacity: 0.7;
+  }
+
+  .active-chip button:hover { opacity: 1; }
+
+  .hint-muted {
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+
+  .warn-inline {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-xs);
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    color: var(--warn);
+    font-size: 12.5px;
+  }
+
+  /* Filter Grid */
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 740px) {
+    .filters-grid { grid-template-columns: 1fr; }
+  }
+
+  .filter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .filter-card.is-active {
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+
+  .filter-card.span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .fc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .fc-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .fc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: none;
+  }
+
+  .filter-card.is-active .fc-dot { display: inline-block; }
+
+  .fc-clear {
+    border: none;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 7px;
+    border-radius: 4px;
+    display: none;
+  }
+
+  .fc-clear:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .filter-card.is-active .fc-clear { display: inline-block; }
+
+  /* Pill Selector Group */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .choice-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .choice-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .choice-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Inputs */
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 5px;
+  }
+
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    padding: 8px 11px;
+    font-size: 13.5px;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-xs);
+    outline: none;
+    transition: all 0.14s ease;
+  }
+
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .uid-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .uid-input-wrap {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .uid-input-wrap .field-input {
+    padding-right: 28px;
+  }
+
+  .uid-clear {
+    position: absolute;
+    right: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-3);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .uid-clear:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .saved-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .quick-ent {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .quick-ent:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Toggle Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .switch-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .switch-sub {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background 0.16s ease;
+  }
+
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .switch input:checked + .switch-track { background: var(--accent); }
+  .switch input:checked + .switch-track::after { transform: translateX(18px); }
+
+  /* =====================================================
+     CUSTOM INTERACTIVE CALENDAR & DATE BUILDER
+     ===================================================== */
+  .date-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .date-layout { grid-template-columns: 1fr; }
+  }
+
+  .date-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 6px 4px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .mode-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    padding: 6px 8px;
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s ease;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .cal-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cal-nav-group {
+    display: flex;
+    gap: 4px;
+  }
+
+  .cal-nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    transition: background 0.12s ease;
+  }
+
+  .cal-nav-btn:hover { background: var(--surface-hover); }
+
+  .cal-selectors {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cal-selectors select {
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  .cal-day {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    height: 32px;
+    border-radius: var(--radius-xs);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background 0.08s ease, color 0.08s ease;
+  }
+
+  .cal-day:hover:not(.is-empty) {
+    background: var(--surface-hover);
+  }
+
+  .cal-day.is-today {
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .cal-day.is-selected {
+    background: var(--accent) !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+
+  .cal-days.is-range-grid {
+    gap: 2px 0;
+  }
+
+  .cal-day.is-range-start {
+    background: var(--accent) !important;
+    color: #fff !important;
+    font-weight: 700;
+    border-radius: 7px 0 0 7px;
+  }
+
+  .cal-day.is-range-end {
+    background: var(--accent) !important;
+    color: #fff !important;
+    font-weight: 700;
+    border-radius: 0 7px 7px 0;
+  }
+
+  .cal-day.is-range-start.is-range-end {
+    border-radius: 7px;
+  }
+
+  .cal-day.in-range,
+  .cal-day.in-range-preview {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 0;
+    font-weight: 600;
+  }
+
+  .cal-day.in-range-preview {
+    box-shadow: inset 0 1px 0 var(--accent-border), inset 0 -1px 0 var(--accent-border);
+  }
+
+  .cal-day.is-preview-edge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    font-weight: 700;
+  }
+
+  .cal-dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .cal-pane-title {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 780px) {
+    .cal-dual-grid { grid-template-columns: 1fr; gap: 12px; }
+  }
+
+  .cal-day.is-empty { pointer-events: none; }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .year-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  @media (max-width: 520px) {
+    .year-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .grid-tile {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 6px;
+    border-radius: var(--radius-xs);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .grid-tile:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .grid-tile.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .range-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .range-arrow {
+    color: var(--text-3);
+    font-size: 14px;
+    font-weight: 700;
+    user-select: none;
+  }
+
+  .range-endpoint {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    min-width: 0;
+  }
+
+  .range-endpoint:hover {
+    border-color: var(--border-strong);
+  }
+
+  .range-endpoint.is-target {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+
+  .range-ep-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .range-ep-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+  }
+
+  .range-endpoint.is-target .range-ep-label {
+    color: var(--accent);
+  }
+
+  .range-ep-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0 6px;
+    border-radius: 999px;
+  }
+
+  .range-ep-human {
+    font-size: 11px;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .range-ep-input-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .range-date-input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 1px 0;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .range-date-input::placeholder {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .range-ep-clear {
+    border: none;
+    background: transparent;
+    color: var(--text-3);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .range-ep-clear:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .range-status {
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .range-status strong {
+    color: var(--text);
+  }
+
+  .range-clear-link {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .range-clear-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 560px) {
+    .range-inputs { grid-template-columns: 1fr; }
+    .range-arrow { display: none; }
+  }
+
+  /* Posts From + Photo URL Extractor Split */
+  .author-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .switch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  @media (max-width: 740px) {
+    .author-split,
+    .switch-grid { grid-template-columns: 1fr; }
+  }
+
+  .photo-id-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .photo-id-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .photo-id-desc {
+    font-size: 12px;
+    color: var(--text-2);
+    margin: 0 0 8px 0;
+    line-height: 1.45;
+  }
+
+  .photo-id-example {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    word-break: break-all;
+    line-height: 1.45;
+  }
+
+  .photo-id-example .pb-hl {
+    color: var(--accent);
+    font-weight: 700;
+    background: var(--accent-soft);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+
+  .photo-id-box .field-input {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .photo-id-box .field-input:focus {
+    border-color: var(--accent);
+  }
+
+  .photo-id-status {
+    font-size: 11.5px;
+    margin-top: 6px;
+    min-height: 16px;
+    color: var(--text-3);
+  }
+
+  .photo-id-status.is-ok {
+    color: var(--success);
+    font-weight: 600;
+  }
+
+  .photo-id-status.is-err {
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  /* Technical Inspector Accordion */
+  .inspector-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .inspector-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    font-family: var(--font);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.12s ease;
+  }
+
+  .inspector-toggle:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .inspector-body {
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .inspector-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .code-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 11px 13px;
+    border-radius: var(--radius-xs);
+    word-break: break-all;
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+    margin: 6px 0 12px;
+  }
+
+  .code-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  /* Slide-over Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(470px, 94vw);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    z-index: 70;
+    transform: translateX(100%);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drawer-header h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+
+  .drawer-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow-x: auto;
+  }
+
+  .drawer-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .drawer-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .drawer-content {
+    padding: 18px 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    margin-bottom: 8px;
+    background: var(--surface);
+  }
+
+  .item-main { min-width: 0; flex: 1; }
+  .item-title {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-sub {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge-type {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    margin-left: 5px;
+  }
+
+  .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+  .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .hidden { display: none !important; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--code-bg);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Footer */
+  footer {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 30px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .footer-logo-wrap {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .footer-logo {
+    height: 44px;
+    width: auto;
+    display: block;
+  }
+
+  .kbd-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title">
+      FB-OSINT
+      <span class="offline-dot" title="100% client-side — zero network calls or external dependencies">Offline</span>
+    </div>
+    <nav class="nav-actions" aria-label="Tools">
+      <button type="button" class="nav-btn" data-open-drawer="entities">
+        Saved IDs <span class="count-pill" id="nav-ent-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-open-drawer="decoder">Decode URL</button>
+      <button type="button" class="nav-btn" data-open-drawer="log">
+        Audit Log <span class="count-pill" id="nav-log-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-open-drawer="guide">Guide</button>
+      <button type="button" class="nav-btn" id="btn-theme" title="Toggle light/dark theme">Dark</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <!-- HERO SEARCH CARD -->
+  <section class="hero-card" aria-label="Search Query">
+    <div class="endpoint-bar">
+      <div class="ep-pills" role="tablist" aria-label="Search Type">
+        <button type="button" class="ep-pill active" role="tab" data-endpoint="top" aria-selected="true">Posts</button>
+        <button type="button" class="ep-pill" role="tab" data-endpoint="videos" aria-selected="false">Videos</button>
+        <button type="button" class="ep-pill" role="tab" data-endpoint="places" aria-selected="false">Places</button>
+      </div>
+      <span class="ep-path-hint" id="ep-path-hint">/search/top</span>
+    </div>
+
+    <div class="search-bar-wrap">
+      <div class="search-row">
+        <div class="search-input-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" id="input-keyword" placeholder="Search keywords (e.g. arakan army, checkpoint, or non-Latin text)..." autocomplete="off">
+          <div class="search-inline-tools">
+            <button type="button" class="inline-icon-btn" id="btn-quote-kw" title="Wrap/unwrap exact phrase quotes">&ldquo;&rdquo;</button>
+            <button type="button" class="inline-icon-btn hidden" id="btn-clear-kw" title="Clear keyword" aria-label="Clear keyword">&times;</button>
+          </div>
+        </div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="btn-open-fb">
+          Search Facebook ↗
+        </a>
+        <button type="button" class="btn" id="btn-copy-url" title="Copy generated search URL">Copy URL</button>
+      </div>
+
+      <div class="summary-strip">
+        <div class="chips-wrap" id="active-chips"></div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-log-query" title="Save to Audit Log without opening Facebook">Save to Log</button>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-reset-all">Reset All</button>
+        </div>
+      </div>
+
+      <div id="warn-box" class="warn-inline hidden"></div>
+    </div>
+  </section>
+
+  <!-- DYNAMIC FILTERS GRID -->
+  <section class="filters-grid" id="filters-grid" aria-label="Search Filters"></section>
+
+  <!-- COLLAPSIBLE TECHNICAL INSPECTOR -->
+  <section class="inspector-card" aria-label="Query Inspector">
+    <button type="button" class="inspector-toggle" id="btn-toggle-inspector" aria-expanded="false">
+      <span id="inspector-summary">Inspect Query</span>
+      <span id="inspector-chevron">▾</span>
+    </button>
+    <div class="inspector-body hidden" id="inspector-body">
+      <div class="inspector-bar">
+        <div class="row-gap">
+          <span style="font-size:12px; font-weight:600; color:var(--text-2);">Encoding Format:</span>
+          <div class="mode-tabs" style="grid-template-columns:auto auto; width:auto;">
+            <button type="button" class="mode-tab active" data-urlformat="modern" style="padding:4px 10px;">Modern (:0)</button>
+            <button type="button" class="mode-tab" data-urlformat="legacy" style="padding:4px 10px;">Legacy (2019 PDF)</button>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2); cursor:pointer;">
+          <input type="checkbox" id="chk-pretty-json"> Pretty-print JSON preview
+        </label>
+      </div>
+
+      <div class="code-label-row">
+        <span>Full Search URL</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-url-2">Copy</button>
+      </div>
+      <div class="code-box" id="out-url"></div>
+
+      <div class="code-label-row">
+        <span>Filter JSON</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json">Copy Compact</button>
+      </div>
+      <div class="code-box" id="out-json">{}</div>
+
+      <div class="code-label-row">
+        <span id="b64-label">Base64 Payload</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-b64">Copy</button>
+      </div>
+      <div class="code-box" id="out-b64">(no filters)</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo-wrap">
+      <img class="footer-logo" src="data:image/png;base64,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" alt="Human Rights Center — UC Berkeley School of Law">
+    </div>
+    <div>
+      <div style="color:var(--text-2); font-weight:600;">Created by Brian Nguyen</div>
+      <div>Human Rights Center, UC Berkeley School of Law</div>
+    </div>
+  </div>
+  <div class="kbd-hint">
+    <span><kbd>Enter</kbd> search</span>
+    <span><kbd>⌘K</kbd> focus</span>
+    <span>Paste FB URLs into any ID field to extract</span>
+  </div>
+</footer>
+
+<!-- SLIDE-OVER UTILITIES DRAWER -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Investigator Utilities">
+  <div class="drawer-header">
+    <h2 id="drawer-title">Utilities</h2>
+    <button type="button" class="btn btn-ghost btn-sm" id="btn-close-drawer" aria-label="Close drawer">&times; Close</button>
+  </div>
+  <div class="drawer-tabs">
+    <button type="button" class="drawer-tab active" data-dtab="entities">Saved IDs</button>
+    <button type="button" class="drawer-tab" data-dtab="decoder">Decode URL</button>
+    <button type="button" class="drawer-tab" data-dtab="uid">UID Extractor</button>
+    <button type="button" class="drawer-tab" data-dtab="log">Audit Log</button>
+    <button type="button" class="drawer-tab" data-dtab="guide">Guide</button>
+  </div>
+  <div class="drawer-content">
+    <!-- Saved IDs -->
+    <div class="dpanel" id="dpanel-entities">
+      <p class="hint-muted" style="margin-top:0;">Bookmark numeric Facebook IDs locally for 1-click reuse directly inside filter cards.</p>
+      <div class="stack-sm" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label" for="ent-label">Name / Label</label>
+          <input type="text" class="field-input" id="ent-label" placeholder="e.g. Rakhine State, Local News Page">
+        </div>
+        <div class="row-gap">
+          <div style="flex:1; min-width:140px;">
+            <label class="field-label" for="ent-id">Numeric ID (or paste FB URL)</label>
+            <input type="text" class="field-input mono" id="ent-id" placeholder="e.g. 106423786059675">
+          </div>
+          <div style="width:135px;">
+            <label class="field-label" for="ent-type">Category</label>
+            <select class="field-select" id="ent-type">
+              <option value="location">Location</option>
+              <option value="author">Page / User</option>
+              <option value="group">Group</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-entity">Save ID</button>
+          <button type="button" class="btn btn-sm" id="btn-export-ent">Export JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer; margin:0;">
+            Import JSON
+            <input type="file" id="input-import-ent" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+      <div id="entity-list"></div>
+    </div>
+
+    <!-- URL / Base64 Decoder -->
+    <div class="dpanel hidden" id="dpanel-decoder">
+      <p class="hint-muted" style="margin-top:0;">Paste any Facebook search URL or Base64 <code>filters=</code> string to inspect its JSON or load it into the builder.</p>
+      <div class="stack-sm">
+        <textarea class="field-textarea mono" id="decoder-input" rows="4" placeholder="https://www.facebook.com/search/top?q=...&filters=eyJ..."></textarea>
+        <div class="row-gap">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-decode-load">Decode &amp; Load</button>
+          <button type="button" class="btn btn-sm" id="btn-decode-only">Inspect Only</button>
+        </div>
+        <div id="decoder-result-wrap" class="hidden">
+          <div class="code-label-row"><span>Decoded Structure</span></div>
+          <div class="code-box" id="decoder-output" style="max-height:320px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UID Extractor -->
+    <div class="dpanel hidden" id="dpanel-uid">
+      <p class="hint-muted" style="margin-top:0;">Paste a Facebook URL or View Source HTML snippet to extract numeric IDs completely offline.</p>
+      <div class="stack-sm">
+        <textarea class="field-textarea mono" id="uid-raw" rows="4" placeholder="Paste Facebook URL or HTML containing userID, pageID, groupID, or entity_id..."></textarea>
+        <div class="row-gap">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-extract-uid">Extract IDs</button>
+          <span class="hint-muted" id="uid-status"></span>
+        </div>
+        <div id="uid-results"></div>
+      </div>
+    </div>
+
+    <!-- Audit Log -->
+    <div class="dpanel hidden" id="dpanel-log">
+      <p class="hint-muted" style="margin-top:0;">Every search you open or save is logged locally with UTC timestamps for reproducible documentation.</p>
+      <div class="row-gap" style="margin-bottom:14px;">
+        <button type="button" class="btn btn-sm" id="btn-log-md">Markdown</button>
+        <button type="button" class="btn btn-sm" id="btn-log-csv">CSV</button>
+        <button type="button" class="btn btn-sm" id="btn-log-json">JSON</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-opsec-wipe" style="margin-left:auto;">OPSEC Wipe All</button>
+      </div>
+      <div id="log-list"></div>
+    </div>
+
+    <!-- Guide -->
+    <div class="dpanel hidden" id="dpanel-guide">
+      <div class="stack-sm" style="color:var(--text-2); font-size:13px;">
+        <p style="margin:0;"><strong>How It Works:</strong> Facebook encodes search filters as nested JSON strings inside a Base64-encoded <code>filters=</code> URL parameter. You can combine one filter from each card on screen.</p>
+        <p style="margin:0;"><strong>Modern vs. Legacy Format:</strong> Modern Facebook URLs use indexed keys (e.g. <code>rp_creation_time:0</code>), omit <code>epa=FILTERS</code>, and keep URL-encoded Base64 padding (<code>%3D</code>). Toggle back to the 2019 PDF format anytime inside <em>Inspect Query</em>.</p>
+        <p style="margin:0;"><strong>Finding Numeric IDs Offline:</strong> Paste any Facebook URL with a numeric ID directly into an ID field—it extracts automatically. For vanity URLs, open the target page, press <kbd>Ctrl+U</kbd> / <kbd>Cmd+Option+U</kbd> (View Source), search for <code>"entity_id"</code>, <code>"pageID"</code>, <code>"groupID"</code>, or <code>"userID"</code>, and paste into the UID Extractor.</p>
+        <p style="margin:0;"><strong>Privacy &amp; OPSEC:</strong> This single file makes zero external network requests. All links open with <code>no-referrer</code>. Use <em>OPSEC Wipe All</em> in the Audit Log tab to purge all locally stored IDs and query history.</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. SCHEMA & OPTIONS
+  // =========================================================================
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  const AUTHOR_SCOPE_OPTIONS = [
+    { value: "", label: "Any" },
+    { value: "merged_public_posts", label: "Public" },
+    { value: "author_friends_feed", label: "Friends" },
+    { value: "my_groups_and_pages_posts", label: "Groups & Pages" },
+    { value: "author_me", label: "You" }
+  ];
+
+  const GROUP_SCOPE_OPTIONS = [
+    { value: "", label: "Any" },
+    { value: "my_groups_posts", label: "Your Groups" }
+  ];
+
+  const ENDPOINTS = {
+    top:    { path: "/search/top",    label: "Posts",  groups: ["rp_creation_time", "rp_author", "rp_location", "rp_group", "post_toggles"] },
+    videos: { path: "/search/videos", label: "Videos", groups: ["rp_creation_time", "rp_location"] },
+    places: { path: "/search/places", label: "Places", groups: ["places_note"] }
+  };
+
+  // =========================================================================
+  // 2. STATE
+  // =========================================================================
+  const nowDate = new Date();
+  const state = {
+    endpoint: "top",
+    url_format: "modern",
+    keyword: "",
+    chrono_sort: false,
+    author_mode: "",
+    author_id: "",
+    author_photo_url: "",
+    interacted_posts: false,
+    group_mode: "",
+    group_id: "",
+    location_id: "",
+    date_mode: "none", // none | day | month | year | range
+    date_day: "",
+    date_month: "",
+    date_year: "",
+    date_start: "",
+    date_end: "",
+    range_focus: "", // "" | "start" | "end"
+    cal_year: nowDate.getFullYear(),
+    cal_month: nowDate.getMonth(),
+    places_sid: "",
+    places_ref: ""
+  };
+
+  const STORAGE_ENT = "fb_osint_entities_v1";
+  const STORAGE_LOG = "fb_osint_audit_log_v1";
+  const STORAGE_THEME = "fb_osint_theme_v1";
+
+  // =========================================================================
+  // 3. ENCODING & DATE HELPERS
+  // =========================================================================
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function daysInMonth(y, m1) { return new Date(y, m1, 0).getDate(); }
+  function fmtYMD(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+
+  function dayDiffInclusive(a, b) {
+    if (!a || !b) return 0;
+    const d1 = new Date(a + "T00:00:00");
+    const d2 = new Date(b + "T00:00:00");
+    return Math.round(Math.abs(d2 - d1) / 86400000) + 1;
+  }
+
+  function fmtHumanDate(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    if (!y || !m || !d) return "";
+    const dt = new Date(y, m - 1, d);
+    const dow = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()];
+    return `${dow}, ${MONTHS[m - 1]} ${d}, ${y}`;
+  }
+
+  function parseFlexibleDate(raw, allowSingleDigits) {
+    const s = String(raw || "").trim();
+    let y, m, d;
+    const isoRe = allowSingleDigits ? /^(\d{4})-(\d{1,2})-(\d{1,2})$/ : /^(\d{4})-(\d{2})-(\d{2})$/;
+    const usRe = allowSingleDigits ? /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/ : /^(\d{2})\/(\d{2})\/(\d{4})$/;
+    let match = s.match(isoRe);
+    if (match) {
+      [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    } else if ((match = s.match(usRe))) {
+      [m, d, y] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    } else {
+      return null;
+    }
+    if (y < 2004 || y > 2100 || m < 1 || m > 12) return null;
+    if (d < 1 || d > daysInMonth(y, m)) return null;
+    return `${y}-${pad2(m)}-${pad2(d)}`;
+  }
+
+  function ensureRangeIsoVisible(iso, preferRightPane) {
+    if (!iso) return;
+    const [y, m] = iso.split("-").map(Number);
+    if (isNaN(y) || isNaN(m)) return;
+    const targetIdx = y * 12 + (m - 1);
+    const curLeftIdx = state.cal_year * 12 + state.cal_month;
+    if (targetIdx === curLeftIdx || targetIdx === curLeftIdx + 1) return;
+    const newIdx = preferRightPane ? Math.max(2004 * 12, targetIdx - 1) : targetIdx;
+    state.cal_year = Math.floor(newIdx / 12);
+    state.cal_month = newIdx % 12;
+  }
+
+  function utf8ToBase64(str, stripPadding) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    return stripPadding ? b64.replace(/=+$/, "") : b64;
+  }
+
+  function base64ToUtf8(b64) {
+    let clean = b64.trim();
+    if (/%[0-9A-Fa-f]{2}/.test(clean)) {
+      try { clean = decodeURIComponent(clean); } catch {}
+    }
+    let padded = clean.replace(/-/g, "+").replace(/_/g, "/");
+    while (padded.length % 4 !== 0) padded += "=";
+    const bin = atob(padded);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function extractPhotoPbId(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/\bpb\.(\d{5,22})(?=[^\d]|$)/i);
+    return m ? m[1] : null;
+  }
+
+  function extractSingleUid(raw) {
+    const s = String(raw || "").trim();
+    if (/^\d{5,22}$/.test(s)) return s;
+    const pb = extractPhotoPbId(s);
+    if (pb) return pb;
+    const patterns = [
+      /profile\.php\?[^#\s]*\bid=(\d{5,22})/i,
+      /facebook\.com\/profile\/(\d{5,22})/i,
+      /facebook\.com\/groups\/(\d{5,22})/i,
+      /facebook\.com\/pages\/[^/\s]+\/(\d{5,22})/i,
+      /facebook\.com\/places\/[^/\s]+\/(\d{5,22})/i,
+      /facebook\.com\/people\/[^/\s]+\/(\d{5,22})/i,
+      /facebook\.com\/p\/[^/\s?#]+-(\d{5,22})(?:[/?#]|$)/i,
+      /facebook\.com\/(\d{8,22})(?:[/?#]|$)/i
+    ];
+    for (const re of patterns) {
+      const m = s.match(re);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function buildCreationTimeArgs() {
+    let sy, sm, sd, ey, em, ed;
+    if (state.date_mode === "day" && state.date_day) {
+      const p = state.date_day.split("-").map(Number);
+      if (p.length !== 3 || p.some(isNaN)) return null;
+      [sy, sm, sd] = p; [ey, em, ed] = p;
+    } else if (state.date_mode === "month" && state.date_month) {
+      const p = state.date_month.split("-").map(Number);
+      if (p.length !== 2 || p.some(isNaN)) return null;
+      [sy, sm] = p; sd = 1; ey = sy; em = sm; ed = daysInMonth(ey, em);
+    } else if (state.date_mode === "year" && state.date_year) {
+      const y = parseInt(state.date_year, 10);
+      if (isNaN(y) || y < 2004 || y > 2100) return null;
+      sy = y; sm = 1; sd = 1; ey = y; em = 12; ed = 31;
+    } else if (state.date_mode === "range" && state.date_start && state.date_end) {
+      const sp = state.date_start.split("-").map(Number);
+      const ep = state.date_end.split("-").map(Number);
+      if (sp.length !== 3 || ep.length !== 3 || sp.some(isNaN) || ep.some(isNaN)) return null;
+      [sy, sm, sd] = sp; [ey, em, ed] = ep;
+    } else {
+      return null;
+    }
+
+    const useZeroPad = state.url_format === "modern" && state.date_mode !== "year";
+    const fmtM = (y, m) => useZeroPad ? `${y}-${pad2(m)}` : `${y}-${m}`;
+    const fmtD = (y, m, d) => useZeroPad ? `${y}-${pad2(m)}-${pad2(d)}` : `${y}-${m}-${d}`;
+    return JSON.stringify({
+      start_year: String(sy),
+      start_month: fmtM(sy, sm),
+      end_year: String(ey),
+      end_month: fmtM(ey, em),
+      start_day: fmtD(sy, sm, sd),
+      end_day: fmtD(ey, em, ed)
+    });
+  }
+
+  function buildFilters() {
+    const groups = ENDPOINTS[state.endpoint].groups;
+    const isModern = state.url_format === "modern";
+    const filters = {};
+    const chips = [];
+    const warnings = [];
+    const setF = (key, obj) => { filters[isModern ? `${key}:0` : key] = JSON.stringify(obj); };
+
+    if (groups.includes("post_toggles")) {
+      if (state.chrono_sort) {
+        setF("rp_chrono_sort", { name: "chronosort", args: "" });
+        chips.push({ key: "chrono_sort", label: "Most Recent" });
+      }
+      if (state.interacted_posts) {
+        setF("interacted_posts", { name: "interacted_posts", args: "" });
+        chips.push({ key: "interacted_posts", label: "Posts Seen" });
+      }
+    }
+
+    let profilePathId = null;
+
+    if (groups.includes("rp_author") && state.author_mode) {
+      if (state.author_mode === "author") {
+        const uid = state.author_id.trim();
+        if (uid) {
+          if (!/^\d{5,22}$/.test(uid)) {
+            warnings.push(`"${uid}" is not a numeric Facebook ID. Vanity URLs (e.g. /DVBEnglish) must be converted to a numeric ID first (View Page Source → search "pageID" or "userID", then paste into the UID Extractor).`);
+          } else {
+            if (isModern && state.endpoint === "top") {
+              profilePathId = uid;
+            } else {
+              setF("rp_author", { name: "author", args: uid });
+            }
+            chips.push({ key: "rp_author", label: `Page/User: ${uid}` });
+          }
+        }
+      } else {
+        const opt = AUTHOR_SCOPE_OPTIONS.find(o => o.value === state.author_mode);
+        setF("rp_author", { name: state.author_mode, args: "" });
+        chips.push({ key: "rp_author", label: `Author: ${opt ? opt.label : state.author_mode}` });
+      }
+    }
+
+    if (groups.includes("rp_group") && state.group_mode) {
+      if (state.group_mode === "group_posts") {
+        const gid = state.group_id.trim();
+        if (gid) {
+          if (!/^\d{5,22}$/.test(gid)) {
+            warnings.push(`"${gid}" is not a numeric Group ID. Use the numeric ID from the group URL or View Source ("groupID").`);
+          } else {
+            setF("rp_group", { name: "group_posts", args: gid });
+            chips.push({ key: "rp_group", label: `Group: ${gid}` });
+          }
+        }
+      } else {
+        setF("rp_group", { name: "my_groups_posts", args: "" });
+        chips.push({ key: "rp_group", label: "Your Groups" });
+      }
+    }
+
+    if (groups.includes("rp_location") && state.location_id.trim()) {
+      const lid = state.location_id.trim();
+      if (!/^\d{5,22}$/.test(lid)) {
+        warnings.push(`"${lid}" is not a numeric Location ID.`);
+      } else {
+        setF("rp_location", { name: "location", args: lid });
+        chips.push({ key: "rp_location", label: `Location: ${lid}` });
+      }
+    }
+
+    if (groups.includes("rp_creation_time") && state.date_mode !== "none") {
+      if (state.date_mode === "range" && state.date_start && state.date_end && state.date_start > state.date_end) {
+        warnings.push("Start date is after end date.");
+      }
+      const dArgs = buildCreationTimeArgs();
+      if (dArgs) {
+        setF("rp_creation_time", { name: "creation_time", args: dArgs });
+        let lbl = "Date";
+        if (state.date_mode === "day") lbl = state.date_day;
+        else if (state.date_mode === "month") {
+          const [y, m] = state.date_month.split("-");
+          lbl = `${MONTHS[Number(m) - 1]} ${y}`;
+        } else if (state.date_mode === "year") lbl = `Year ${state.date_year}`;
+        else if (state.date_mode === "range") lbl = `${state.date_start} → ${state.date_end}`;
+        chips.push({ key: "rp_creation_time", label: lbl });
+      }
+    }
+
+    return { filters, chips, warnings, profilePathId };
+  }
+
+  function generateOutput() {
+    const ep = ENDPOINTS[state.endpoint];
+    const kw = state.keyword.trim();
+    const isModern = state.url_format === "modern";
+    const { filters, chips, warnings, profilePathId } = buildFilters();
+
+    const keys = Object.keys(filters);
+    const compactJson = keys.length ? JSON.stringify(filters) : "";
+    const b64 = compactJson ? utf8ToBase64(compactJson, !isModern) : "";
+    const path = profilePathId
+      ? `/profile/${profilePathId}/search`
+      : (isModern ? ep.path : `${ep.path}/`);
+    let url = `https://www.facebook.com${path}?q=${encodeURIComponent(kw)}`;
+
+    if (state.endpoint === "places") {
+      if (state.places_sid.trim() || state.places_ref.trim()) {
+        const refObj = {};
+        if (state.places_sid.trim()) refObj.sid = state.places_sid.trim();
+        if (state.places_ref.trim()) refObj.ref = state.places_ref.trim();
+        url += `&ref=${encodeURIComponent(utf8ToBase64(JSON.stringify(refObj), !isModern))}`;
+      }
+    } else if (b64) {
+      url += isModern ? `&filters=${encodeURIComponent(b64)}` : `&epa=FILTERS&filters=${b64}`;
+    }
+
+    return { url, path, compactJson, b64, filters, chips, warnings, filterCount: keys.length + (profilePathId ? 1 : 0) };
+  }
+
+  // =========================================================================
+  // 4. STORAGE
+  // =========================================================================
+  function loadEntities() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_ENT) || "[]"); } catch { return []; }
+  }
+  function saveEntities(list) {
+    localStorage.setItem(STORAGE_ENT, JSON.stringify(list));
+    document.getElementById("nav-ent-count").textContent = String(list.length);
+    renderEntitiesDrawer();
+  }
+  function loadLog() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_LOG) || "[]"); } catch { return []; }
+  }
+  function saveLog(list) {
+    localStorage.setItem(STORAGE_LOG, JSON.stringify(list));
+    document.getElementById("nav-log-count").textContent = String(list.length);
+    renderLogDrawer();
+  }
+
+  function quickEntitiesHtml(type, targetField) {
+    const matches = loadEntities().filter(e => e.type === type).slice(0, 6);
+    if (!matches.length) return "";
+    return `<div class="saved-quick-row">${matches.map(e =>
+      `<button type="button" class="quick-ent" data-qfill="${targetField}" data-qid="${escHtml(e.id)}" title="${escHtml(e.id)}">${escHtml(e.label)}</button>`
+    ).join("")}</div>`;
+  }
+
+  // =========================================================================
+  // 5. DATE PICKER & FILTERS RENDERING
+  // =========================================================================
+  function renderYearOptions(selectedYear) {
+    const curY = nowDate.getFullYear();
+    let opts = "";
+    for (let yr = curY + 1; yr >= 2004; yr--) {
+      opts += `<option value="${yr}" ${yr === selectedYear ? "selected" : ""}>${yr}</option>`;
+    }
+    return opts;
+  }
+
+  function renderDateCard() {
+    const active = state.date_mode !== "none" && !!buildCreationTimeArgs();
+    return `
+      <div class="filter-card span-2 ${active ? "is-active" : ""}" id="card-date">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Date Posted</div>
+          <button type="button" class="fc-clear" data-clear-card="rp_creation_time">Clear</button>
+        </div>
+        <div class="date-layout">
+          <div class="date-sidebar">
+            <div class="mode-tabs" role="group" aria-label="Date mode">
+              <button type="button" class="mode-tab ${state.date_mode === "none" ? "active" : ""}" data-dmode="none">Any</button>
+              <button type="button" class="mode-tab ${state.date_mode === "day" ? "active" : ""}" data-dmode="day">Day</button>
+              <button type="button" class="mode-tab ${state.date_mode === "month" ? "active" : ""}" data-dmode="month">Month</button>
+              <button type="button" class="mode-tab ${state.date_mode === "year" ? "active" : ""}" data-dmode="year">Year</button>
+              <button type="button" class="mode-tab ${state.date_mode === "range" ? "active" : ""}" data-dmode="range">Range</button>
+            </div>
+            <div>
+              <div class="field-label" style="margin-bottom:6px;">Quick Presets</div>
+              <div class="preset-grid">
+                <button type="button" class="preset-btn" data-preset="today">Today</button>
+                <button type="button" class="preset-btn" data-preset="yesterday">Yesterday</button>
+                <button type="button" class="preset-btn" data-preset="last7">Last 7 days</button>
+                <button type="button" class="preset-btn" data-preset="last30">Last 30 days</button>
+                <button type="button" class="preset-btn" data-preset="thismonth">This month</button>
+                <button type="button" class="preset-btn" data-preset="thisyear">This year</button>
+              </div>
+            </div>
+          </div>
+          <div id="date-picker-body">${renderDatePickerBody()}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderDatePickerBody() {
+    if (state.date_mode === "none") {
+      return `<div class="cal-panel" style="display:flex; align-items:center; justify-content:center; min-height:136px; text-align:center;">
+        <div>
+          <div style="font-weight:600; color:var(--text-2); margin-bottom:3px;">All dates</div>
+          <div class="hint-muted">Use a preset on the left or pick Day, Month, Year, or Range.</div>
+        </div>
+      </div>`;
+    }
+
+    if (state.date_mode === "month") {
+      const selY = state.date_month ? Number(state.date_month.split("-")[0]) : null;
+      const selM = state.date_month ? Number(state.date_month.split("-")[1]) : null;
+      const tiles = MONTHS.map((m, i) => {
+        const isSel = selY === state.cal_year && selM === (i + 1);
+        return `<button type="button" class="grid-tile ${isSel ? "active" : ""}" data-pick-month="${state.cal_year}-${pad2(i + 1)}">${m}</button>`;
+      }).join("");
+      return `
+        <div class="cal-panel">
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn" data-cal-yr="-1" aria-label="Previous year">&lsaquo;</button>
+            <div class="cal-selectors">
+              <select id="cal-sel-year" aria-label="Year">${renderYearOptions(state.cal_year)}</select>
+            </div>
+            <button type="button" class="cal-nav-btn" data-cal-yr="1" aria-label="Next year">&rsaquo;</button>
+          </div>
+          <div class="month-grid">${tiles}</div>
+        </div>`;
+    }
+
+    if (state.date_mode === "year") {
+      const curY = nowDate.getFullYear();
+      const years = [];
+      for (let y = curY; y >= 2004; y--) years.push(y);
+      const tiles = years.map(y =>
+        `<button type="button" class="grid-tile ${String(state.date_year) === String(y) ? "active" : ""}" data-pick-year="${y}" style="padding:7px 4px;">${y}</button>`
+      ).join("");
+      return `<div class="cal-panel"><div class="year-grid">${tiles}</div></div>`;
+    }
+
+    // Interactive Calendar (Day & Range)
+    if (state.date_mode === "range") {
+      return `
+        <div class="cal-panel">
+          <div class="range-inputs">
+            <div class="range-endpoint ${state.range_focus === "start" ? "is-target" : ""}" data-range-card="start">
+              <div class="range-ep-head">
+                <span class="range-ep-label">Start Date</span>
+                ${state.range_focus === "start"
+                  ? `<span class="range-ep-badge">Picking…</span>`
+                  : `<span class="range-ep-human" id="range-human-start">${escHtml(fmtHumanDate(state.date_start) || "Click to set")}</span>`}
+              </div>
+              <div class="range-ep-input-row">
+                <input type="text" class="range-date-input mono" id="f-range-start" value="${escHtml(state.date_start)}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" aria-label="Start date (YYYY-MM-DD)">
+                ${state.date_start ? `<button type="button" class="range-ep-clear" data-clear-ep="start" title="Clear start date" aria-label="Clear start date">&times;</button>` : ""}
+              </div>
+            </div>
+            <span class="range-arrow" aria-hidden="true">&rarr;</span>
+            <div class="range-endpoint ${state.range_focus === "end" ? "is-target" : ""}" data-range-card="end">
+              <div class="range-ep-head">
+                <span class="range-ep-label">End Date</span>
+                ${state.range_focus === "end"
+                  ? `<span class="range-ep-badge">Picking…</span>`
+                  : `<span class="range-ep-human" id="range-human-end">${escHtml(fmtHumanDate(state.date_end) || "Click to set")}</span>`}
+              </div>
+              <div class="range-ep-input-row">
+                <input type="text" class="range-date-input mono" id="f-range-end" value="${escHtml(state.date_end)}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" aria-label="End date (YYYY-MM-DD)">
+                ${state.date_end ? `<button type="button" class="range-ep-clear" data-clear-ep="end" title="Clear end date" aria-label="Clear end date">&times;</button>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="range-status" id="range-status-bar">${renderRangeStatusHtml()}</div>
+          <div id="range-cal-wrap">${renderRangeCalendarHtml()}</div>
+        </div>`;
+    }
+
+    const y = state.cal_year;
+    const m = state.cal_month;
+    return `
+      <div class="cal-panel">
+        <div style="margin-bottom:10px;">
+          <input type="date" class="field-input mono" id="f-day-direct" value="${escHtml(state.date_day)}" aria-label="Direct date entry">
+        </div>
+        ${renderCalendarHeaderHtml(y, m, false)}
+        <div class="cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+        <div class="cal-days" id="cal-days-grid">${renderMonthCellsHtml(y, m, false)}</div>
+      </div>`;
+  }
+
+  function renderRangeStatusHtml() {
+    let msg = "";
+    if (!state.date_start && !state.date_end) {
+      msg = `<strong>Step 1:</strong> Click a start date below, or type <code>YYYY-MM-DD</code>`;
+    } else if (state.range_focus === "start" && state.date_end) {
+      msg = `<strong>Editing start date:</strong> Click a day below to update`;
+    } else if (!state.date_end || state.range_focus === "end") {
+      msg = `<strong>Step 2:</strong> Click an end date below`;
+    } else if (state.date_start && state.date_end) {
+      const days = dayDiffInclusive(state.date_start, state.date_end);
+      msg = `<strong>${days} day${days === 1 ? "" : "s"} selected</strong> &middot; Click any day for a new range, or click Start/End above to adjust`;
+    }
+    const clearLink = (state.date_start || state.date_end)
+      ? `<button type="button" class="range-clear-link" id="btn-clear-range">Clear range</button>`
+      : "";
+    return `<span>${msg}</span>${clearLink}`;
+  }
+
+  function renderCalendarHeaderHtml(y, m, showDual) {
+    const monthOpts = MONTHS_FULL.map((name, idx) =>
+      `<option value="${idx}" ${idx === m ? "selected" : ""}>${name}</option>`
+    ).join("");
+    return `
+      <div class="cal-header">
+        <div class="cal-nav-group">
+          <button type="button" class="cal-nav-btn" data-cal-yr="-1" title="Previous year" aria-label="Previous year">&laquo;</button>
+          <button type="button" class="cal-nav-btn" data-cal-mo="-1" title="Previous month" aria-label="Previous month">&lsaquo;</button>
+        </div>
+        <div class="cal-selectors">
+          <select id="cal-sel-month" aria-label="${showDual ? "First month" : "Month"}">${monthOpts}</select>
+          <select id="cal-sel-year" aria-label="Year">${renderYearOptions(y)}</select>
+        </div>
+        <div class="cal-nav-group">
+          <button type="button" class="cal-nav-btn" data-cal-mo="1" title="Next month" aria-label="Next month">&rsaquo;</button>
+          <button type="button" class="cal-nav-btn" data-cal-yr="1" title="Next year" aria-label="Next year">&raquo;</button>
+        </div>
+      </div>`;
+  }
+
+  function renderMonthCellsHtml(y, m, isRange) {
+    const firstDow = new Date(y, m, 1).getDay();
+    const totalDays = daysInMonth(y, m + 1);
+    const todayStr = fmtYMD(nowDate);
+    let cells = "";
+    for (let i = 0; i < firstDow; i++) cells += `<button type="button" class="cal-day is-empty" tabindex="-1"></button>`;
+    for (let d = 1; d <= totalDays; d++) {
+      const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+      let cls = "cal-day";
+      if (iso === todayStr) cls += " is-today";
+      if (!isRange) {
+        if (iso === state.date_day) cls += " is-selected";
+      } else {
+        const s = state.date_start, e = state.date_end;
+        if (s && e) {
+          if (iso === s) cls += " is-range-start";
+          if (iso === e) cls += " is-range-end";
+          if (iso > s && iso < e) cls += " in-range";
+        } else if (iso === s || iso === e) {
+          cls += " is-range-start is-range-end";
+        }
+      }
+      cells += `<button type="button" class="${cls}" data-cal-day="${iso}">${d}</button>`;
+    }
+    return cells;
+  }
+
+  function renderRangeCalendarHtml() {
+    const y1 = state.cal_year, m1 = state.cal_month;
+    const m2 = (m1 + 1) % 12;
+    const y2 = m1 === 11 ? y1 + 1 : y1;
+    const renderPane = (y, m) => `
+      <div>
+        <div class="cal-pane-title">${MONTHS_FULL[m]} ${y}</div>
+        <div class="cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+        <div class="cal-days is-range-grid">${renderMonthCellsHtml(y, m, true)}</div>
+      </div>`;
+    return `
+      ${renderCalendarHeaderHtml(y1, m1, true)}
+      <div class="cal-dual-grid" id="cal-days-grid">
+        ${renderPane(y1, m1)}
+        ${renderPane(y2, m2)}
+      </div>`;
+  }
+
+  function renderUidField(id, value, placeholder, saveType) {
+    return `
+      <div class="uid-row">
+        <div class="uid-input-wrap">
+          <input type="text" class="field-input mono" id="${id}" value="${escHtml(value)}" placeholder="${placeholder}">
+          <button type="button" class="uid-clear ${value ? "" : "hidden"}" data-clear-uid="${id}" aria-label="Clear ID">&times;</button>
+        </div>
+        <button type="button" class="btn btn-sm" data-quick-save="${saveType}" title="Bookmark this ID">Save</button>
+      </div>`;
+  }
+
+  function renderFiltersGrid() {
+    const grid = document.getElementById("filters-grid");
+    const groups = ENDPOINTS[state.endpoint].groups;
+    let html = "";
+
+    for (const g of groups) {
+      if (g === "rp_creation_time") {
+        html += renderDateCard();
+      } else if (g === "rp_author") {
+        const active = !!state.author_mode && (state.author_mode !== "author" || !!state.author_id.trim());
+        const pbMatch = state.author_photo_url.trim() ? extractPhotoPbId(state.author_photo_url) : null;
+        let photoStatusCls = "", photoStatusTxt = "";
+        if (state.author_photo_url.trim()) {
+          if (pbMatch) {
+            photoStatusCls = "is-ok";
+            photoStatusTxt = `Extracted Page ID ${pbMatch} → applied to profile search`;
+          } else {
+            photoStatusCls = "is-err";
+            photoStatusTxt = "No pb.<ID> found — open a photo from the page's Photos section and copy that URL";
+          }
+        }
+        html += `
+          <div class="filter-card span-2 ${active ? "is-active" : ""}">
+            <div class="fc-head">
+              <div class="fc-title"><span class="fc-dot"></span>Posts From</div>
+              <button type="button" class="fc-clear" data-clear-card="rp_author">Clear</button>
+            </div>
+            <div class="author-split">
+              <div>
+                <label class="field-label" for="f-author-id">Specific Page or User ID</label>
+                ${renderUidField("f-author-id", state.author_id, "Paste Page/User ID or Facebook URL", "author")}
+                ${quickEntitiesHtml("author", "author_id")}
+                <div class="pill-group" style="margin-top:10px;">
+                  ${AUTHOR_SCOPE_OPTIONS.map(o => `<button type="button" class="choice-pill ${state.author_mode === o.value ? "active" : ""}" data-author-mode="${o.value}">${escHtml(o.label)}</button>`).join("")}
+                </div>
+              </div>
+              <div class="photo-id-box">
+                <div class="photo-id-title">Extract Page ID from Photos URL</div>
+                <p class="photo-id-desc">Go to the page's <strong>Photos</strong> section, click any photo, copy the link from your browser's address bar, and paste it here to grab the ID after <code>pb.</code>:</p>
+                <div class="photo-id-example">https://www.facebook.com/photo/?fbid=1505462515011830&amp;set=<span class="pb-hl">pb.100066442880707</span>.-2207520000</div>
+                <div class="uid-input-wrap">
+                  <input type="text" class="field-input mono" id="f-author-photo-url" value="${escHtml(state.author_photo_url)}" placeholder="Paste photo URL (contains set=pb.<ID>...)" autocomplete="off">
+                  <button type="button" class="uid-clear ${state.author_photo_url ? "" : "hidden"}" data-clear-photo-url="1" aria-label="Clear photo URL">&times;</button>
+                </div>
+                <div class="photo-id-status ${photoStatusCls}" id="photo-id-status">${escHtml(photoStatusTxt)}</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (g === "rp_location") {
+        const active = !!state.location_id.trim();
+        const spanCls = state.endpoint === "videos" ? "span-2" : "";
+        html += `
+          <div class="filter-card ${spanCls} ${active ? "is-active" : ""}">
+            <div class="fc-head">
+              <div class="fc-title"><span class="fc-dot"></span>Tagged Location</div>
+              <button type="button" class="fc-clear" data-clear-card="rp_location">Clear</button>
+            </div>
+            <label class="field-label" for="f-location-id">Location ID</label>
+            ${renderUidField("f-location-id", state.location_id, "Paste Location ID or Facebook place URL", "location")}
+            ${quickEntitiesHtml("location", "location_id")}
+          </div>`;
+      } else if (g === "rp_group") {
+        const active = !!state.group_mode && (state.group_mode !== "group_posts" || !!state.group_id.trim());
+        html += `
+          <div class="filter-card ${active ? "is-active" : ""}">
+            <div class="fc-head">
+              <div class="fc-title"><span class="fc-dot"></span>Posted In Group</div>
+              <button type="button" class="fc-clear" data-clear-card="rp_group">Clear</button>
+            </div>
+            <label class="field-label" for="f-group-id">Specific Group ID</label>
+            ${renderUidField("f-group-id", state.group_id, "Paste Group ID or facebook.com/groups/...", "group")}
+            ${quickEntitiesHtml("group", "group_id")}
+            <div class="pill-group" style="margin-top:10px;">
+              ${GROUP_SCOPE_OPTIONS.map(o => `<button type="button" class="choice-pill ${state.group_mode === o.value ? "active" : ""}" data-group-mode="${o.value}">${escHtml(o.label)}</button>`).join("")}
+            </div>
+          </div>`;
+      } else if (g === "post_toggles") {
+        const active = state.chrono_sort || state.interacted_posts;
+        html += `
+          <div class="filter-card span-2 ${active ? "is-active" : ""}">
+            <div class="fc-head">
+              <div class="fc-title"><span class="fc-dot"></span>Sorting &amp; History</div>
+              <button type="button" class="fc-clear" data-clear-card="post_toggles">Clear</button>
+            </div>
+            <div class="switch-grid">
+              <label class="switch-row">
+                <div>
+                  <div class="switch-label">Most Recent First</div>
+                  <div class="switch-sub">Sort chronologically instead of top relevance</div>
+                </div>
+                <span class="switch"><input type="checkbox" id="f-chrono" ${state.chrono_sort ? "checked" : ""}><span class="switch-track"></span></span>
+              </label>
+              <label class="switch-row">
+                <div>
+                  <div class="switch-label">Posts You've Seen</div>
+                  <div class="switch-sub">Limit to posts your account has interacted with</div>
+                </div>
+                <span class="switch"><input type="checkbox" id="f-seen-posts" ${state.interacted_posts ? "checked" : ""}><span class="switch-track"></span></span>
+              </label>
+            </div>
+          </div>`;
+      } else if (g === "places_note") {
+        html += `
+          <div class="filter-card span-2">
+            <div class="fc-head"><div class="fc-title">Places Search Parameters</div></div>
+            <p class="hint-muted" style="margin-top:0; margin-bottom:12px;">
+              Facebook's <code>/search/places</code> endpoint does not use standard <code>filters=</code> JSON; it optionally uses a Base64 <code>ref=</code> parameter with a session ID.
+            </p>
+            <div class="row-gap">
+              <div style="flex:1; min-width:200px;">
+                <label class="field-label" for="f-places-sid">Optional Session ID (sid)</label>
+                <input type="text" class="field-input mono" id="f-places-sid" value="${escHtml(state.places_sid)}" placeholder="e.g. 97e8f46cce641da376d91e4b2b1c2381">
+              </div>
+              <div style="flex:1; min-width:200px;">
+                <label class="field-label" for="f-places-ref">Optional Ref Module (ref)</label>
+                <input type="text" class="field-input mono" id="f-places-ref" value="${escHtml(state.places_ref)}" placeholder="e.g. places_top_module_see_more">
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    grid.innerHTML = html;
+    bindFilterGridEvents();
+  }
+
+  function bindSmartUidInput(elId, stateKey, onValue) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const clearBtn = document.querySelector(`[data-clear-uid="${elId}"]`);
+    const syncClear = v => { if (clearBtn) clearBtn.classList.toggle("hidden", !v); };
+
+    el.addEventListener("input", () => {
+      const val = el.value.trim();
+      if (/facebook\.com/i.test(val)) {
+        const extracted = extractSingleUid(val);
+        if (extracted) {
+          el.value = extracted;
+          state[stateKey] = extracted;
+          syncClear(extracted);
+          if (onValue) onValue(extracted);
+          showToast(`Extracted ID ${extracted} from URL`);
+          updateAllUI();
+          return;
+        }
+      }
+      state[stateKey] = el.value;
+      syncClear(val);
+      if (onValue) onValue(val);
+      updateAllUI();
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        el.value = "";
+        state[stateKey] = "";
+        syncClear("");
+        if (onValue) onValue("");
+        el.focus();
+        updateAllUI();
+      });
+    }
+  }
+
+  function bindFilterGridEvents() {
+    document.querySelectorAll("[data-clear-card]").forEach(btn => {
+      btn.addEventListener("click", () => clearFilter(btn.getAttribute("data-clear-card")));
+    });
+
+    document.querySelectorAll("[data-author-mode]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.author_mode = b.getAttribute("data-author-mode");
+        state.author_id = "";
+        state.author_photo_url = "";
+        renderFiltersGrid();
+        updateAllUI();
+      });
+    });
+
+    document.querySelectorAll("[data-group-mode]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.group_mode = b.getAttribute("data-group-mode");
+        state.group_id = "";
+        renderFiltersGrid();
+        updateAllUI();
+      });
+    });
+
+    const bindChk = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => { state[key] = el.checked; renderFiltersGrid(); updateAllUI(); });
+    };
+    bindChk("f-chrono", "chrono_sort");
+    bindChk("f-seen-posts", "interacted_posts");
+
+    bindSmartUidInput("f-author-id", "author_id", v => {
+      state.author_mode = v ? "author" : (state.author_mode === "author" ? "" : state.author_mode);
+      document.querySelectorAll("[data-author-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-author-mode") === state.author_mode));
+      document.getElementById("f-author-id")?.closest(".filter-card")?.classList.toggle("is-active", !!state.author_mode);
+    });
+
+    const photoUrlEl = document.getElementById("f-author-photo-url");
+    if (photoUrlEl) {
+      const photoClearBtn = document.querySelector("[data-clear-photo-url]");
+      const photoStatusEl = document.getElementById("photo-id-status");
+      const syncPhotoUi = raw => {
+        const trimmed = raw.trim();
+        if (photoClearBtn) photoClearBtn.classList.toggle("hidden", !trimmed);
+        if (!trimmed) {
+          if (photoStatusEl) { photoStatusEl.className = "photo-id-status"; photoStatusEl.textContent = ""; }
+          return;
+        }
+        const pbId = extractPhotoPbId(trimmed);
+        if (pbId) {
+          state.author_id = pbId;
+          state.author_mode = "author";
+          const authorInp = document.getElementById("f-author-id");
+          if (authorInp) authorInp.value = pbId;
+          const authorClr = document.querySelector(`[data-clear-uid="f-author-id"]`);
+          if (authorClr) authorClr.classList.remove("hidden");
+          document.querySelectorAll("[data-author-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-author-mode") === "author"));
+          authorInp?.closest(".filter-card")?.classList.add("is-active");
+          if (photoStatusEl) {
+            photoStatusEl.className = "photo-id-status is-ok";
+            photoStatusEl.textContent = `Extracted Page ID ${pbId} → applied to profile search`;
+          }
+          showToast(`Extracted Page ID ${pbId}`);
+        } else {
+          if (photoStatusEl) {
+            photoStatusEl.className = "photo-id-status is-err";
+            photoStatusEl.textContent = "No pb.<ID> found — open a photo from the page's Photos section and copy that URL";
+          }
+        }
+      };
+      photoUrlEl.addEventListener("input", () => {
+        state.author_photo_url = photoUrlEl.value;
+        syncPhotoUi(photoUrlEl.value);
+        updateAllUI();
+      });
+      if (photoClearBtn) {
+        photoClearBtn.addEventListener("click", () => {
+          photoUrlEl.value = "";
+          state.author_photo_url = "";
+          syncPhotoUi("");
+          photoUrlEl.focus();
+          updateAllUI();
+        });
+      }
+    }
+    bindSmartUidInput("f-location-id", "location_id", v => {
+      document.getElementById("f-location-id")?.closest(".filter-card")?.classList.toggle("is-active", !!v);
+    });
+    bindSmartUidInput("f-group-id", "group_id", v => {
+      state.group_mode = v ? "group_posts" : (state.group_mode === "group_posts" ? "" : state.group_mode);
+      document.querySelectorAll("[data-group-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-group-mode") === state.group_mode));
+      document.getElementById("f-group-id")?.closest(".filter-card")?.classList.toggle("is-active", !!state.group_mode);
+    });
+
+    const sidEl = document.getElementById("f-places-sid");
+    if (sidEl) sidEl.addEventListener("input", () => { state.places_sid = sidEl.value; updateAllUI(); });
+    const refEl = document.getElementById("f-places-ref");
+    if (refEl) refEl.addEventListener("input", () => { state.places_ref = refEl.value; updateAllUI(); });
+
+    document.querySelectorAll("[data-qfill]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const field = btn.getAttribute("data-qfill");
+        state[field] = btn.getAttribute("data-qid");
+        if (field === "author_id") state.author_mode = "author";
+        if (field === "group_id") state.group_mode = "group_posts";
+        renderFiltersGrid();
+        updateAllUI();
+      });
+    });
+
+    document.querySelectorAll("[data-quick-save]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-quick-save");
+        const fieldMap = { author: "author_id", location: "location_id", group: "group_id" };
+        const val = (state[fieldMap[type]] || "").trim();
+        if (!val) return showToast("Enter an ID first");
+        document.getElementById("ent-id").value = val;
+        document.getElementById("ent-type").value = type;
+        openDrawer("entities");
+        document.getElementById("ent-label").focus();
+      });
+    });
+
+    bindDateEvents();
+  }
+
+  function refreshDatePicker() {
+    const body = document.getElementById("date-picker-body");
+    if (body) body.innerHTML = renderDatePickerBody();
+    const card = document.getElementById("card-date");
+    if (card) card.classList.toggle("is-active", state.date_mode !== "none" && !!buildCreationTimeArgs());
+    document.querySelectorAll("[data-dmode]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-dmode") === state.date_mode);
+    });
+    bindDateEvents();
+    updateAllUI();
+  }
+
+  function bindCalendarNavAndDays() {
+    document.querySelectorAll("[data-cal-mo]").forEach(b => {
+      b.onclick = () => {
+        let nm = state.cal_month + Number(b.getAttribute("data-cal-mo"));
+        if (nm < 0) { nm = 11; state.cal_year = Math.max(2004, state.cal_year - 1); }
+        else if (nm > 11) { nm = 0; state.cal_year = Math.min(2100, state.cal_year + 1); }
+        state.cal_month = nm;
+        refreshDatePicker();
+      };
+    });
+
+    document.querySelectorAll("[data-cal-yr]").forEach(b => {
+      b.onclick = () => {
+        state.cal_year = Math.max(2004, Math.min(2100, state.cal_year + Number(b.getAttribute("data-cal-yr"))));
+        refreshDatePicker();
+      };
+    });
+
+    const selMo = document.getElementById("cal-sel-month");
+    if (selMo) selMo.onchange = () => { state.cal_month = Number(selMo.value); refreshDatePicker(); };
+    const selYr = document.getElementById("cal-sel-year");
+    if (selYr) selYr.onchange = () => { state.cal_year = Number(selYr.value); refreshDatePicker(); };
+
+    const dayBtns = document.querySelectorAll("[data-cal-day]");
+    const rangeAnchor = state.date_mode === "range"
+      ? (state.range_focus === "start" && state.date_end
+          ? state.date_end
+          : ((state.range_focus === "end" || !state.date_end) && state.date_start ? state.date_start : null))
+      : null;
+
+    dayBtns.forEach(b => {
+      b.onclick = () => {
+        const iso = b.getAttribute("data-cal-day");
+        if (state.date_mode === "day") {
+          state.date_day = iso;
+        } else if (state.date_mode === "range") {
+          if (state.range_focus === "start" && state.date_end) {
+            if (iso > state.date_end) { state.date_start = state.date_end; state.date_end = iso; }
+            else state.date_start = iso;
+            state.range_focus = "";
+          } else if (state.range_focus === "end" || (state.date_start && !state.date_end)) {
+            if (!state.date_start) { state.date_start = iso; state.range_focus = "end"; }
+            else if (iso < state.date_start) { state.date_end = state.date_start; state.date_start = iso; state.range_focus = ""; }
+            else { state.date_end = iso; state.range_focus = ""; }
+          } else {
+            state.date_start = iso; state.date_end = ""; state.range_focus = "end";
+          }
+        }
+        refreshDatePicker();
+      };
+
+      if (rangeAnchor) {
+        b.onmouseenter = () => {
+          const hov = b.getAttribute("data-cal-day");
+          const lo = hov < rangeAnchor ? hov : rangeAnchor;
+          const hi = hov < rangeAnchor ? rangeAnchor : hov;
+          dayBtns.forEach(cell => {
+            const d = cell.getAttribute("data-cal-day");
+            cell.classList.toggle("in-range-preview", d > lo && d < hi);
+            cell.classList.toggle("is-preview-edge", d === hov && d !== rangeAnchor);
+          });
+        };
+      }
+    });
+
+    const daysGrid = document.getElementById("cal-days-grid");
+    if (daysGrid && rangeAnchor) {
+      daysGrid.onmouseleave = () => {
+        dayBtns.forEach(cell => {
+          cell.classList.remove("in-range-preview");
+          cell.classList.remove("is-preview-edge");
+        });
+      };
+    }
+  }
+
+  function bindDateEvents() {
+    document.querySelectorAll("[data-dmode]").forEach(b => {
+      b.onclick = () => {
+        state.date_mode = b.getAttribute("data-dmode");
+        if (state.date_mode === "range") {
+          if (!state.date_start) state.range_focus = "start";
+          else if (!state.date_end) state.range_focus = "end";
+          else { state.range_focus = ""; ensureRangeIsoVisible(state.date_end, true); }
+        } else {
+          state.range_focus = "";
+        }
+        refreshDatePicker();
+      };
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(b => {
+      b.onclick = () => {
+        const p = b.getAttribute("data-preset");
+        const today = new Date();
+        if (p === "today") {
+          state.date_mode = "day"; state.date_day = fmtYMD(today);
+          state.cal_year = today.getFullYear(); state.cal_month = today.getMonth();
+          state.range_focus = "";
+        } else if (p === "yesterday") {
+          const yest = new Date(today); yest.setDate(yest.getDate() - 1);
+          state.date_mode = "day"; state.date_day = fmtYMD(yest);
+          state.cal_year = yest.getFullYear(); state.cal_month = yest.getMonth();
+          state.range_focus = "";
+        } else if (p === "last7" || p === "last30") {
+          const s = new Date(today); s.setDate(s.getDate() - (p === "last7" ? 7 : 30));
+          state.date_mode = "range"; state.date_start = fmtYMD(s); state.date_end = fmtYMD(today);
+          state.range_focus = "";
+          ensureRangeIsoVisible(state.date_end, true);
+        } else if (p === "thismonth") {
+          state.date_mode = "month"; state.date_month = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}`;
+          state.cal_year = today.getFullYear();
+          state.range_focus = "";
+        } else if (p === "thisyear") {
+          state.date_mode = "year"; state.date_year = String(today.getFullYear());
+          state.range_focus = "";
+        }
+        refreshDatePicker();
+      };
+    });
+
+    const dayDirect = document.getElementById("f-day-direct");
+    if (dayDirect) {
+      dayDirect.onchange = () => {
+        state.date_day = dayDirect.value;
+        if (dayDirect.value) {
+          const [y, m] = dayDirect.value.split("-").map(Number);
+          if (!isNaN(y) && !isNaN(m)) { state.cal_year = y; state.cal_month = m - 1; }
+        }
+        refreshDatePicker();
+      };
+    }
+
+    bindCalendarNavAndDays();
+
+    document.querySelectorAll("[data-pick-month]").forEach(b => {
+      b.onclick = () => { state.date_month = b.getAttribute("data-pick-month"); refreshDatePicker(); };
+    });
+    document.querySelectorAll("[data-pick-year]").forEach(b => {
+      b.onclick = () => { state.date_year = b.getAttribute("data-pick-year"); refreshDatePicker(); };
+    });
+
+    document.querySelectorAll("[data-range-card]").forEach(card => {
+      card.onclick = e => {
+        if (e.target.closest("[data-clear-ep]")) return;
+        const side = card.getAttribute("data-range-card");
+        const fromInput = e.target.tagName === "INPUT";
+        if (state.range_focus === side && fromInput) return;
+        state.range_focus = side;
+        if (side === "start" && state.date_start) ensureRangeIsoVisible(state.date_start, false);
+        if (side === "end" && state.date_end) ensureRangeIsoVisible(state.date_end, true);
+        refreshDatePicker();
+        if (fromInput) {
+          const inp = document.getElementById(side === "start" ? "f-range-start" : "f-range-end");
+          if (inp) inp.focus();
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-clear-ep]").forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const side = btn.getAttribute("data-clear-ep");
+        if (side === "start") state.date_start = "";
+        else state.date_end = "";
+        state.range_focus = side;
+        refreshDatePicker();
+      };
+    });
+
+    const bindClearRange = () => {
+      const btn = document.getElementById("btn-clear-range");
+      if (btn) btn.onclick = () => {
+        state.date_start = ""; state.date_end = ""; state.range_focus = "start";
+        refreshDatePicker();
+      };
+    };
+    bindClearRange();
+
+    const syncRangeInput = (el, side) => {
+      if (!el) return;
+      const key = side === "start" ? "date_start" : "date_end";
+      el.oninput = () => {
+        const parsed = parseFlexibleDate(el.value, false);
+        if (!parsed) return;
+        state[key] = parsed;
+        ensureRangeIsoVisible(parsed, side === "end");
+        const calWrap = document.getElementById("range-cal-wrap");
+        if (calWrap) calWrap.innerHTML = renderRangeCalendarHtml();
+        const statusBar = document.getElementById("range-status-bar");
+        if (statusBar) { statusBar.innerHTML = renderRangeStatusHtml(); bindClearRange(); }
+        const humanEl = document.getElementById(`range-human-${side}`);
+        if (humanEl) humanEl.textContent = fmtHumanDate(parsed);
+        const card = document.getElementById("card-date");
+        if (card) card.classList.toggle("is-active", state.date_mode !== "none" && !!buildCreationTimeArgs());
+        bindCalendarNavAndDays();
+        updateAllUI();
+      };
+      const commit = () => {
+        const raw = el.value.trim();
+        if (!raw) {
+          state[key] = "";
+          state.range_focus = side;
+          refreshDatePicker();
+          return;
+        }
+        const parsed = parseFlexibleDate(raw, true);
+        if (!parsed) {
+          el.value = state[key];
+          showToast("Enter date as YYYY-MM-DD");
+          return;
+        }
+        state[key] = parsed;
+        if (state.date_start && state.date_end && state.date_start > state.date_end) {
+          const tmp = state.date_start;
+          state.date_start = state.date_end;
+          state.date_end = tmp;
+          showToast("Swapped start and end dates");
+        }
+        state.range_focus = (state.date_start && state.date_end) ? "" : (state.date_start ? "end" : "start");
+        ensureRangeIsoVisible(parsed, side === "end");
+        refreshDatePicker();
+      };
+      el.onchange = commit;
+      el.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); commit(); } };
+    };
+    syncRangeInput(document.getElementById("f-range-start"), "start");
+    syncRangeInput(document.getElementById("f-range-end"), "end");
+  }
+
+  function clearFilter(key) {
+    if (key === "post_toggles") { state.chrono_sort = false; state.interacted_posts = false; }
+    else if (key === "chrono_sort") state.chrono_sort = false;
+    else if (key === "interacted_posts") state.interacted_posts = false;
+    else if (key === "rp_author") { state.author_mode = ""; state.author_id = ""; state.author_photo_url = ""; }
+    else if (key === "rp_group") { state.group_mode = ""; state.group_id = ""; }
+    else if (key === "rp_location") state.location_id = "";
+    else if (key === "rp_creation_time") { state.date_mode = "none"; state.range_focus = ""; }
+    renderFiltersGrid();
+    updateAllUI();
+  }
+
+  // =========================================================================
+  // 6. UPDATE OUTPUT & CHIPS
+  // =========================================================================
+  function isQuoted(s) {
+    const t = s.trim();
+    return t.length >= 2 && t.startsWith('"') && t.endsWith('"');
+  }
+
+  function updateAllUI() {
+    const out = generateOutput();
+    const isModern = state.url_format === "modern";
+    const pretty = document.getElementById("chk-pretty-json").checked;
+
+    document.getElementById("ep-path-hint").textContent = out.path;
+    document.getElementById("btn-open-fb").href = out.url;
+    document.getElementById("btn-clear-kw").classList.toggle("hidden", !state.keyword);
+    document.getElementById("btn-quote-kw").classList.toggle("active", isQuoted(state.keyword));
+    document.getElementById("btn-reset-all").classList.toggle("hidden", !state.keyword && out.filterCount === 0);
+
+    const chipsEl = document.getElementById("active-chips");
+    if (out.chips.length > 0) {
+      chipsEl.innerHTML = out.chips.map(c =>
+        `<span class="active-chip">${escHtml(c.label)} <button type="button" data-rm-chip="${c.key}" aria-label="Remove ${escHtml(c.label)}">&times;</button></span>`
+      ).join("");
+      chipsEl.querySelectorAll("[data-rm-chip]").forEach(b => {
+        b.addEventListener("click", () => clearFilter(b.getAttribute("data-rm-chip")));
+      });
+    } else {
+      chipsEl.innerHTML = `<span class="hint-muted">No filters active</span>`;
+    }
+
+    const warnEl = document.getElementById("warn-box");
+    if (out.warnings.length > 0) {
+      warnEl.innerHTML = out.warnings.map(w => `<div>• ${escHtml(w)}</div>`).join("");
+      warnEl.classList.remove("hidden");
+    } else {
+      warnEl.classList.add("hidden");
+    }
+
+    document.getElementById("inspector-summary").textContent =
+      `Inspect Query • ${out.path} • ${out.filterCount} filter${out.filterCount === 1 ? "" : "s"} (${isModern ? "Modern :0" : "Legacy 2019"})`;
+    document.getElementById("out-url").textContent = out.url;
+    document.getElementById("out-json").textContent = out.compactJson
+      ? (pretty ? JSON.stringify(out.filters, null, 2) : out.compactJson)
+      : "{}";
+    document.getElementById("out-b64").textContent = out.b64 || "(no filters)";
+    document.getElementById("b64-label").textContent = isModern
+      ? "Base64 Payload (Padded, URL-Encoded as %3D)"
+      : "Base64 Payload (Padding Stripped)";
+  }
+
+  // =========================================================================
+  // 7. DRAWER PANELS
+  // =========================================================================
+  const DRAWER_TITLES = {
+    entities: "Saved Entity IDs",
+    decoder: "URL / Base64 Decoder",
+    uid: "Offline UID Extractor",
+    log: "Investigation Audit Log",
+    guide: "Field Guide"
+  };
+
+  function openDrawer(tab) {
+    document.getElementById("drawer").classList.add("open");
+    document.getElementById("drawer-backdrop").classList.add("open");
+    switchDrawerTab(tab);
+  }
+
+  function closeDrawer() {
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("drawer-backdrop").classList.remove("open");
+  }
+
+  function switchDrawerTab(tab) {
+    document.getElementById("drawer-title").textContent = DRAWER_TITLES[tab] || "Utilities";
+    document.querySelectorAll(".drawer-tab").forEach(t => t.classList.toggle("active", t.getAttribute("data-dtab") === tab));
+    document.querySelectorAll(".dpanel").forEach(p => p.classList.toggle("hidden", p.id !== `dpanel-${tab}`));
+  }
+
+  function renderEntitiesDrawer() {
+    const list = loadEntities();
+    const wrap = document.getElementById("entity-list");
+    if (!list.length) {
+      wrap.innerHTML = `<p class="hint-muted">No saved IDs yet.</p>`;
+      return;
+    }
+    wrap.innerHTML = list.map((e, i) => `
+      <div class="item-row">
+        <div class="item-main">
+          <div class="item-title">${escHtml(e.label)}<span class="badge-type">${escHtml(e.type)}</span></div>
+          <div class="item-sub">${escHtml(e.id)}</div>
+        </div>
+        <div class="row-gap" style="flex-shrink:0;">
+          <button type="button" class="btn btn-sm" data-use-ent="${i}">Use</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-del-ent="${i}" aria-label="Delete">&times;</button>
+        </div>
+      </div>`).join("");
+
+    wrap.querySelectorAll("[data-use-ent]").forEach(b => {
+      b.onclick = () => {
+        const ent = list[Number(b.getAttribute("data-use-ent"))];
+        if (ent.type === "location") {
+          if (!ENDPOINTS[state.endpoint].groups.includes("rp_location")) switchEndpoint("top");
+          state.location_id = ent.id;
+        } else if (ent.type === "author") {
+          if (!ENDPOINTS[state.endpoint].groups.includes("rp_author")) switchEndpoint("top");
+          state.author_mode = "author"; state.author_id = ent.id;
+        } else if (ent.type === "group") {
+          if (!ENDPOINTS[state.endpoint].groups.includes("rp_group")) switchEndpoint("top");
+          state.group_mode = "group_posts"; state.group_id = ent.id;
+        }
+        renderFiltersGrid();
+        updateAllUI();
+        closeDrawer();
+        showToast(`Applied "${ent.label}"`);
+      };
+    });
+    wrap.querySelectorAll("[data-del-ent]").forEach(b => {
+      b.onclick = () => {
+        const next = loadEntities();
+        next.splice(Number(b.getAttribute("data-del-ent")), 1);
+        saveEntities(next);
+        renderFiltersGrid();
+      };
+    });
+  }
+
+  function appendLog() {
+    const out = generateOutput();
+    const list = loadLog();
+    list.unshift({
+      timestamp_utc: new Date().toISOString(),
+      endpoint: out.path,
+      keyword: state.keyword.trim(),
+      filters: out.chips.map(c => c.label).join("; ") || "None",
+      url: out.url
+    });
+    saveLog(list.slice(0, 200));
+  }
+
+  function renderLogDrawer() {
+    const list = loadLog();
+    const wrap = document.getElementById("log-list");
+    if (!list.length) {
+      wrap.innerHTML = `<p class="hint-muted">No queries logged yet.</p>`;
+      return;
+    }
+    wrap.innerHTML = list.map((e, i) => `
+      <div class="item-row">
+        <div class="item-main">
+          <div class="item-title">${escHtml(e.endpoint)} — "${escHtml(e.keyword || "(empty)")}"</div>
+          <div class="item-sub">${escHtml(e.timestamp_utc.replace("T"," ").slice(0,19))}Z • ${escHtml(e.filters)}</div>
+        </div>
+        <div class="row-gap" style="flex-shrink:0;">
+          <a href="${escHtml(e.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open</a>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-log="${i}">Copy</button>
+        </div>
+      </div>`).join("");
+
+    wrap.querySelectorAll("[data-copy-log]").forEach(b => {
+      b.onclick = () => copyText(list[Number(b.getAttribute("data-copy-log"))].url, "Logged URL copied");
+    });
+  }
+
+  function decodeUrlOrB64(raw) {
+    const t = raw.trim();
+    let endpoint = null, keyword = null, b64 = t, detectedFormat = null, profileId = null;
+    if (/^https?:\/\//i.test(t)) {
+      const u = new URL(t);
+      const pm = u.pathname.match(/\/profile\/(\d{5,22})\/search\/?/i);
+      if (pm) {
+        endpoint = "top";
+        profileId = pm[1];
+        detectedFormat = "modern";
+      } else {
+        const m = u.pathname.match(/\/search\/(top|posts|people|photos|videos|pages|places)\/?/i);
+        if (m) endpoint = m[1].toLowerCase();
+      }
+      keyword = u.searchParams.get("q");
+      b64 = u.searchParams.get("filters") || u.searchParams.get("ref") || "";
+      if (u.searchParams.get("epa") === "FILTERS") detectedFormat = "legacy";
+    }
+    if (!b64) return { endpoint, keyword, profileId, expanded: null, normalized: null, detectedFormat };
+    const parsed = JSON.parse(base64ToUtf8(b64));
+    const expanded = {}, normalized = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (/:\d+$/.test(k)) detectedFormat = "modern";
+      const bk = k.replace(/:\d+$/, "");
+      try {
+        const inner = typeof v === "string" ? JSON.parse(v) : v;
+        if (inner && typeof inner.args === "string" && inner.args.startsWith("{")) {
+          try { inner.args = JSON.parse(inner.args); } catch {}
+        }
+        expanded[k] = inner;
+        normalized[bk] = inner;
+      } catch {
+        expanded[k] = v; normalized[bk] = v;
+      }
+    }
+    if (!detectedFormat) detectedFormat = "legacy";
+    return { endpoint, keyword, profileId, expanded, normalized, detectedFormat };
+  }
+
+  function loadDecoded(res) {
+    resetAllState();
+    if (res.detectedFormat) setUrlFormat(res.detectedFormat);
+    const ep = res.endpoint === "posts" ? "top" : res.endpoint;
+    if (ep && ENDPOINTS[ep]) state.endpoint = ep;
+    if (res.keyword !== null) {
+      state.keyword = res.keyword;
+      document.getElementById("input-keyword").value = res.keyword;
+    }
+    if (res.profileId) {
+      state.author_mode = "author";
+      state.author_id = res.profileId;
+    }
+    const exp = res.normalized || {};
+    if (exp.rp_chrono_sort) state.chrono_sort = true;
+    if (exp.rp_author) { state.author_mode = exp.rp_author.name || ""; state.author_id = exp.rp_author.args || ""; }
+    if (exp.interacted_posts) state.interacted_posts = true;
+    if (exp.rp_group) { state.group_mode = exp.rp_group.name || ""; state.group_id = exp.rp_group.args || ""; }
+    if (exp.rp_location) state.location_id = exp.rp_location.args || "";
+    if (exp.rp_creation_time?.args && typeof exp.rp_creation_time.args === "object") {
+      const a = exp.rp_creation_time.args;
+      const sp = (a.start_day || "").split("-").map(Number);
+      const epd = (a.end_day || "").split("-").map(Number);
+      if (sp.length === 3 && epd.length === 3 && !sp.some(isNaN) && !epd.some(isNaN)) {
+        const [sy, sm, sdN] = sp, [ey, em, edN] = epd;
+        const sd = `${sy}-${pad2(sm)}-${pad2(sdN)}`, ed = `${ey}-${pad2(em)}-${pad2(edN)}`;
+        state.cal_year = sy; state.cal_month = sm - 1;
+        if (sd === ed) { state.date_mode = "day"; state.date_day = sd; }
+        else if (sy === ey && sm === 1 && sdN === 1 && em === 12 && edN === 31) { state.date_mode = "year"; state.date_year = String(sy); }
+        else if (sy === ey && sm === em && sdN === 1 && edN === daysInMonth(ey, em)) { state.date_mode = "month"; state.date_month = `${sy}-${pad2(sm)}`; }
+        else { state.date_mode = "range"; state.date_start = sd; state.date_end = ed; }
+      }
+    }
+
+    switchEndpoint(state.endpoint);
+    closeDrawer();
+    showToast("Loaded decoded query");
+  }
+
+  // =========================================================================
+  // 8. HELPERS & GLOBAL EVENTS
+  // =========================================================================
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function copyText(text, msg) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+    } else fallbackCopy(text, msg);
+  }
+
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    showToast(msg);
+  }
+
+  function downloadFile(name, content, mime) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function switchEndpoint(ep) {
+    state.endpoint = ep;
+    document.querySelectorAll(".ep-pill").forEach(b => {
+      const act = b.getAttribute("data-endpoint") === ep;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    renderFiltersGrid();
+    updateAllUI();
+  }
+
+  function setUrlFormat(fmt) {
+    state.url_format = fmt;
+    document.querySelectorAll("[data-urlformat]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-urlformat") === fmt);
+    });
+    updateAllUI();
+  }
+
+  function resetAllState() {
+    state.keyword = "";
+    state.chrono_sort = false; state.author_mode = ""; state.author_id = ""; state.author_photo_url = "";
+    state.interacted_posts = false; state.group_mode = ""; state.group_id = "";
+    state.location_id = ""; state.date_mode = "none"; state.date_day = "";
+    state.date_month = ""; state.date_year = ""; state.date_start = "";
+    state.date_end = ""; state.range_focus = ""; state.places_sid = ""; state.places_ref = "";
+    document.getElementById("input-keyword").value = "";
+  }
+
+  function launchSearch(e) {
+    if (!state.keyword.trim()) {
+      if (e) e.preventDefault();
+      kwInput.focus();
+      showToast("Enter a search keyword first");
+      return;
+    }
+    appendLog();
+    if (!e) window.open(generateOutput().url, "_blank", "noopener,noreferrer");
+  }
+
+  // Endpoint pills
+  document.querySelectorAll(".ep-pill").forEach(b => b.addEventListener("click", () => switchEndpoint(b.getAttribute("data-endpoint"))));
+
+  // Keyword input & exact phrase toggle
+  const kwInput = document.getElementById("input-keyword");
+  kwInput.addEventListener("input", () => { state.keyword = kwInput.value; updateAllUI(); });
+  kwInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); launchSearch(); }
+  });
+  document.getElementById("btn-quote-kw").addEventListener("click", () => {
+    const t = state.keyword.trim();
+    if (!t) { kwInput.focus(); return showToast("Type a phrase to wrap in quotes"); }
+    state.keyword = isQuoted(t) ? t.slice(1, -1) : `"${t}"`;
+    kwInput.value = state.keyword;
+    updateAllUI();
+  });
+  document.getElementById("btn-clear-kw").addEventListener("click", () => {
+    state.keyword = ""; kwInput.value = ""; kwInput.focus(); updateAllUI();
+  });
+  document.getElementById("btn-reset-all").addEventListener("click", () => {
+    resetAllState(); renderFiltersGrid(); updateAllUI(); showToast("Cleared search");
+  });
+
+  // Main CTAs
+  document.getElementById("btn-open-fb").addEventListener("click", launchSearch);
+  document.getElementById("btn-copy-url").addEventListener("click", () => copyText(generateOutput().url, "Search URL copied"));
+  document.getElementById("btn-copy-url-2").addEventListener("click", () => copyText(generateOutput().url, "Search URL copied"));
+  document.getElementById("btn-copy-json").addEventListener("click", () => copyText(generateOutput().compactJson || "{}", "Compact JSON copied"));
+  document.getElementById("btn-copy-b64").addEventListener("click", () => {
+    const b = generateOutput().b64;
+    if (!b) return showToast("No filters to copy");
+    copyText(b, "Base64 copied");
+  });
+  document.getElementById("btn-log-query").addEventListener("click", () => { appendLog(); showToast("Saved to Audit Log"); });
+
+  // Inspector toggle & format
+  document.getElementById("btn-toggle-inspector").addEventListener("click", () => {
+    const body = document.getElementById("inspector-body");
+    const open = body.classList.toggle("hidden") === false;
+    document.getElementById("btn-toggle-inspector").setAttribute("aria-expanded", String(open));
+    document.getElementById("inspector-chevron").textContent = open ? "▴" : "▾";
+  });
+  document.querySelectorAll("[data-urlformat]").forEach(b => b.addEventListener("click", () => setUrlFormat(b.getAttribute("data-urlformat"))));
+  document.getElementById("chk-pretty-json").addEventListener("change", updateAllUI);
+
+  // Drawer wiring
+  document.querySelectorAll("[data-open-drawer]").forEach(b => b.addEventListener("click", () => openDrawer(b.getAttribute("data-open-drawer"))));
+  document.querySelectorAll(".drawer-tab").forEach(t => t.addEventListener("click", () => switchDrawerTab(t.getAttribute("data-dtab"))));
+  document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+  document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+
+  // Saved Entities
+  document.getElementById("ent-id").addEventListener("input", e => {
+    if (/facebook\.com/i.test(e.target.value)) {
+      const id = extractSingleUid(e.target.value);
+      if (id) { e.target.value = id; showToast(`Extracted ID ${id}`); }
+    }
+  });
+  document.getElementById("btn-save-entity").addEventListener("click", () => {
+    const label = document.getElementById("ent-label").value.trim();
+    const id = document.getElementById("ent-id").value.trim();
+    const type = document.getElementById("ent-type").value;
+    if (!label || !id) return showToast("Enter both a name and numeric ID");
+    const list = loadEntities();
+    list.unshift({ label, id, type });
+    saveEntities(list);
+    renderFiltersGrid();
+    document.getElementById("ent-label").value = "";
+    document.getElementById("ent-id").value = "";
+    showToast("Saved entity ID");
+  });
+  document.getElementById("btn-export-ent").addEventListener("click", () => {
+    downloadFile("fb-osint-entities.json", JSON.stringify(loadEntities(), null, 2), "application/json");
+  });
+  document.getElementById("input-import-ent").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const arr = JSON.parse(r.result);
+        if (!Array.isArray(arr)) throw 0;
+        const valid = arr.filter(x => x?.label && x?.id && x?.type);
+        saveEntities([...valid, ...loadEntities()]);
+        renderFiltersGrid();
+        showToast(`Imported ${valid.length} entities`);
+      } catch { showToast("Invalid JSON file"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  });
+
+  // Decoder
+  function runDecode(andLoad) {
+    try {
+      const res = decodeUrlOrB64(document.getElementById("decoder-input").value);
+      document.getElementById("decoder-result-wrap").classList.remove("hidden");
+      document.getElementById("decoder-output").textContent = JSON.stringify({
+        endpoint: res.profileId ? `/profile/${res.profileId}/search` : (res.endpoint ? `/search/${res.endpoint}` : "(none)"),
+        ...(res.profileId ? { profileId: res.profileId } : {}),
+        format: res.detectedFormat || "(none)",
+        keyword: res.keyword,
+        filters: res.expanded
+      }, null, 2);
+      if (andLoad) loadDecoded(res);
+    } catch (err) {
+      showToast("Decode failed: " + err.message);
+    }
+  }
+  document.getElementById("btn-decode-only").addEventListener("click", () => runDecode(false));
+  document.getElementById("btn-decode-load").addEventListener("click", () => runDecode(true));
+
+  // UID Extractor
+  document.getElementById("btn-extract-uid").addEventListener("click", () => {
+    const raw = document.getElementById("uid-raw").value;
+    const found = new Map();
+    const add = (id, src) => { if (/^\d{5,22}$/.test(id) && !found.has(id)) found.set(id, src); };
+    [
+      [/\bpb\.(\d{5,22})(?=[^\d]|$)/gi, "Page Photo URL (pb.)"],
+      [/profile\.php\?[^#\s]*\bid=(\d{5,22})/gi, "profile.php?id"],
+      [/facebook\.com\/profile\/(\d{5,22})/gi, "Profile URL"],
+      [/facebook\.com\/groups\/(\d{5,22})/gi, "Group URL"],
+      [/facebook\.com\/pages\/[^/\s]+\/(\d{5,22})/gi, "Page URL"],
+      [/facebook\.com\/places\/[^/\s]+\/(\d{5,22})/gi, "Place URL"],
+      [/facebook\.com\/people\/[^/\s]+\/(\d{5,22})/gi, "People URL"],
+      [/facebook\.com\/p\/[^/\s?#]+-(\d{5,22})(?:[/?#]|$)/gi, "Page /p/ URL"],
+      [/facebook\.com\/(\d{8,22})(?:[/?#]|$)/gi, "Direct URL"],
+      [/"(?:userID|user_id|actorID)"\s*:\s*"?(\d{5,22})"?/gi, "userID"],
+      [/"(?:pageID|page_id)"\s*:\s*"?(\d{5,22})"?/gi, "pageID"],
+      [/"(?:groupID|group_id)"\s*:\s*"?(\d{5,22})"?/gi, "groupID"],
+      [/"(?:entity_id|owning_profile_id|selectedID)"\s*:\s*"?(\d{5,22})"?/gi, "entity_id"]
+    ].forEach(([re, lbl]) => { let m; while ((m = re.exec(raw)) !== null) add(m[1], lbl); });
+
+    const arr = Array.from(found.entries());
+    document.getElementById("uid-status").textContent = arr.length ? `Found ${arr.length}` : "No numeric IDs found";
+    const resEl = document.getElementById("uid-results");
+    resEl.innerHTML = arr.map(([id, src]) => `
+      <div class="item-row">
+        <div class="item-main"><div class="item-title mono">${escHtml(id)}</div><div class="item-sub">${escHtml(src)}</div></div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm" data-cp-uid="${escHtml(id)}">Copy</button>
+          <button type="button" class="btn btn-sm" data-sv-uid="${escHtml(id)}">Save</button>
+        </div>
+      </div>`).join("");
+    resEl.querySelectorAll("[data-cp-uid]").forEach(b => b.onclick = () => copyText(b.getAttribute("data-cp-uid"), "UID copied"));
+    resEl.querySelectorAll("[data-sv-uid]").forEach(b => b.onclick = () => {
+      document.getElementById("ent-id").value = b.getAttribute("data-sv-uid");
+      switchDrawerTab("entities");
+      document.getElementById("ent-label").focus();
+    });
+  });
+
+  // Audit Log Exports & OPSEC Wipe
+  document.getElementById("btn-log-json").addEventListener("click", () => {
+    downloadFile(`fb-osint-log-${fmtYMD(new Date())}.json`, JSON.stringify(loadLog(), null, 2), "application/json");
+  });
+  document.getElementById("btn-log-csv").addEventListener("click", () => {
+    const esc = v => `"${String(v || "").replace(/"/g, '""')}"`;
+    const rows = ["timestamp_utc,endpoint,keyword,filters,url", ...loadLog().map(e => [e.timestamp_utc, e.endpoint, e.keyword, e.filters, e.url].map(esc).join(","))];
+    downloadFile(`fb-osint-log-${fmtYMD(new Date())}.csv`, rows.join("\n"), "text/csv");
+  });
+  document.getElementById("btn-log-md").addEventListener("click", () => {
+    const lines = ["# FB-OSINT Audit Log", "", "| UTC Timestamp | Endpoint | Keyword | Filters | Link |", "|---|---|---|---|---|",
+      ...loadLog().map(e => `| ${e.timestamp_utc} | \`${e.endpoint}\` | ${e.keyword} | ${e.filters} | [Open](${e.url}) |`)];
+    downloadFile(`fb-osint-log-${fmtYMD(new Date())}.md`, lines.join("\n"), "text/markdown");
+  });
+  document.getElementById("btn-opsec-wipe").addEventListener("click", () => {
+    if (!confirm("Wipe all saved Entity IDs, Audit Logs, and reset the current search?")) return;
+    localStorage.removeItem(STORAGE_ENT);
+    localStorage.removeItem(STORAGE_LOG);
+    resetAllState();
+    saveEntities([]);
+    saveLog([]);
+    renderFiltersGrid();
+    updateAllUI();
+    showToast("All local data wiped");
+  });
+
+  // Theme & Keyboard shortcuts
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("btn-theme").textContent = t === "dark" ? "Light" : "Dark";
+    localStorage.setItem(STORAGE_THEME, t);
+  }
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeDrawer();
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); kwInput.focus(); }
+  });
+
+  // Init
+  applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+  document.getElementById("nav-ent-count").textContent = String(loadEntities().length);
+  document.getElementById("nav-log-count").textContent = String(loadLog().length);
+  renderEntitiesDrawer();
+  renderLogDrawer();
+  renderFiltersGrid();
+  updateAllUI();
+})();
+</script>
+</body>
+</html>
