@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>OSINT Search — Facebook &amp; Twitter/X Investigative Search Builder</title>
+<title>OSINT Search — Facebook, X / Twitter &amp; Bluesky Search Builder</title>
 <style>
   :root {
     --bg: #f6f8fb;
@@ -144,16 +144,17 @@
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-2);
-    padding: 6px 10px;
+    padding: 5px 8px;
     border-radius: var(--radius-xs);
     font-family: var(--font);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     transition: all 0.14s ease;
+    white-space: nowrap;
   }
 
   .nav-btn:hover {
@@ -1758,6 +1759,7 @@
       <div class="platform-switch" role="tablist" aria-label="Search Platform">
         <button type="button" class="platform-btn active" role="tab" data-platform="facebook" aria-selected="true">Facebook</button>
         <button type="button" class="platform-btn" role="tab" data-platform="twitter" aria-selected="false">X / Twitter</button>
+        <button type="button" class="platform-btn" role="tab" data-platform="bluesky" aria-selected="false">Bluesky</button>
       </div>
     </div>
     <nav class="nav-actions" aria-label="Tools">
@@ -1790,6 +1792,9 @@
         <button type="button" class="ep-pill" role="tab" data-tw-tab="user" aria-selected="false">People</button>
         <button type="button" class="ep-pill" role="tab" data-tw-tab="image" aria-selected="false">Photos</button>
         <button type="button" class="ep-pill" role="tab" data-tw-tab="video" aria-selected="false">Videos</button>
+      </div>
+      <div class="ep-pills hidden" id="bsky-ep-pills" role="tablist" aria-label="Bluesky Search">
+        <button type="button" class="ep-pill active" role="tab" aria-selected="true">Posts</button>
       </div>
       <span class="ep-path-hint" id="ep-path-hint">/search/top</span>
     </div>
@@ -1905,6 +1910,21 @@
         </div>
         <div class="code-box" id="out-tw-query">(empty query)</div>
       </div>
+
+      <!-- Bluesky Inspector Controls -->
+      <div id="bsky-inspector-pane" class="hidden">
+        <div class="code-label-row" style="margin-top:12px;">
+          <span>Full Bluesky Search URL</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-bsky-url-2">Copy</button>
+        </div>
+        <div class="code-box" id="out-bsky-url"></div>
+
+        <div class="code-label-row">
+          <span>Raw Bluesky Query</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-bsky-query-2">Copy</button>
+        </div>
+        <div class="code-box" id="out-bsky-query">(empty query)</div>
+      </div>
     </div>
   </section>
 </main>
@@ -1967,6 +1987,9 @@
                 <option value="tw_list">X List</option>
                 <option value="tw_place">X Place ID</option>
               </optgroup>
+              <optgroup label="Bluesky">
+                <option value="bsky_user">Bsky Handle</option>
+              </optgroup>
             </select>
           </div>
         </div>
@@ -1984,9 +2007,9 @@
 
     <!-- URL / Query Decoder -->
     <div class="dpanel hidden" id="dpanel-decoder">
-      <p class="hint-muted" style="margin-top:0;">Paste any Facebook search URL (or Base64 <code>filters=</code>) <strong>or</strong> Twitter/X search URL (or raw query string) to inspect and load it into the builder.</p>
+      <p class="hint-muted" style="margin-top:0;">Paste any Facebook, X / Twitter, or Bluesky search URL (or raw query / Base64 <code>filters=</code>) to inspect and load it into the builder.</p>
       <div class="stack-sm">
-        <textarea class="field-textarea mono" id="decoder-input" rows="4" placeholder="https://www.facebook.com/search/top?q=...&#10;or https://x.com/search?q=from%3ANASA+filter%3Aimages&amp;f=live"></textarea>
+        <textarea class="field-textarea mono" id="decoder-input" rows="4" placeholder="https://www.facebook.com/search/top?q=...&#10;https://x.com/search?q=from%3ANASA+filter%3Aimages&amp;f=live&#10;https://bsky.app/search?q=from%3Ajay.bsky.team+since%3A2026-01-01"></textarea>
         <div class="row-gap">
           <button type="button" class="btn btn-primary btn-sm" id="btn-decode-load">Decode &amp; Load</button>
           <button type="button" class="btn btn-sm" id="btn-decode-only">Inspect Only</button>
@@ -2069,6 +2092,11 @@
         <p style="margin:0;"><strong>Hyphens &amp; Spaces in Parameters:</strong> Twitter rejects hyphens and spaces inside <code>url:</code> and <code>source:</code> parameters—replace them with underscores (e.g. <code>url:t_mobile.com</code>, <code>source:Twitter_for_iOS</code>). This builder converts them automatically.</p>
         <p style="margin:0;"><strong>Known Limits &amp; Quirks:</strong> Maximum ~22–23 operators per query. All Time operators require at least one other keyword or operator. <code>card_name:</code> only works for the last 7–8 days; <code>nativeretweets</code> works for ~7–10 days and conflicts with engagement filters. <code>filter:follows</code> and <code>list:</code> cannot be negated. <code>filter:social</code> / <code>filter:trusted</code> only work on <em>Top</em> results.</p>
         <p style="margin:0;"><strong>Quote Tweets:</strong> Besides <code>quoted_tweet_id:</code> / <code>quoted_user_id:</code>, you can also search a tweet's URL without tracking params (e.g. <code>twitter.com/jack/status/20/ -from:jack</code>) or all quotes of a user via <code>twitter.com/jack/status/ -from:jack</code>.</p>
+
+        <div class="tw-subhead" style="margin-top:14px;">Bluesky Search</div>
+        <p style="margin:0;"><strong>Operators &amp; Matching:</strong> Spaces are implicit <code>AND</code>. Double quotes <code>"exact phrase"</code> match exact text including image alt-text. Use <code>-word</code> to exclude terms, <code>#tag</code> for hashtags, <code>domain:example.com</code> for links to a site, or paste a full URL to find posts sharing that exact link.</p>
+        <p style="margin:0;"><strong>Users &amp; Dates (UTC):</strong> Filter accounts with <code>from:handle.bsky.social</code>, <code>mentions:handle</code>, and <code>to:handle</code> (or use <code>me</code> when logged in, e.g. <code>from:me</code>). Date filters <code>since:</code> (inclusive) and <code>until:</code> (exclusive) use UTC dates (<code>YYYY-MM-DD</code>) or full ISO timestamps (<code>YYYY-MM-DDTHH:MM:SS.000Z</code>).</p>
+
         <p style="margin:0;"><strong>Privacy &amp; OPSEC:</strong> This single file makes zero external network requests. All links open with <code>no-referrer</code>. Use <em>OPSEC Wipe All</em> in the Audit Log tab to purge all locally stored IDs and query history.</p>
       </div>
     </div>
@@ -2243,8 +2271,34 @@
     };
   }
 
+  const BSKY_LANGUAGES = TW_LANGUAGES.filter(l => !["und", "qam", "qht", "qme", "qst", "zxx"].includes(l.code));
+
+  function makeInitialBskyState() {
+    return {
+      keyword: "",
+      exact_phrase: "",
+      exclude_words: "",
+      hashtags: "",
+      domain: "",
+      exact_url: "",
+      lang: "",
+      from: "",
+      from_me: false,
+      mentions: "",
+      mentions_me: false,
+      to: "",
+      to_me: false,
+      time_mode: "none", // none | date | iso
+      since: "",
+      until: "",
+      since_iso: "",
+      until_iso: ""
+    };
+  }
+
   let currentPlatform = "facebook";
   let tw = makeInitialTwState();
+  let bsky = makeInitialBskyState();
   const STORAGE_PLATFORM = "fb_osint_platform_v1";
 
   // =========================================================================
@@ -3017,6 +3071,250 @@
         } else {
           rem.push(tok);
         }
+      } else {
+        rem.push(tok);
+      }
+    }
+
+    next.keyword = rem.join(" ");
+    parsed.remainingKeywords = rem;
+    parsed.state = next;
+    return parsed;
+  }
+
+  // =========================================================================
+  // 3C. BLUESKY SEARCH ENGINE & PARSER (bskysrch.com / bsky.app/search)
+  // =========================================================================
+  function bskyExtractHandle(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/bsky\.app\/profile\/([A-Za-z0-9._:-]+)(?:[/?#]|$)/i);
+    return m ? m[1] : null;
+  }
+
+  function bskySanitizeDomain(raw) {
+    const s = String(raw || "").trim();
+    if (/^https?:\/\//i.test(s)) {
+      try { return new URL(s).hostname.replace(/^www\./i, ""); } catch {}
+    }
+    return s.replace(/^www\./i, "").replace(/\/.*$/, "");
+  }
+
+  function generateBlueskyOutput() {
+    const parts = [];
+    const chips = [];
+    const warnings = [];
+    let opCount = 0;
+
+    if (bsky.keyword.trim()) {
+      const kw = bsky.keyword.trim();
+      const extraOps = (kw.match(/(?:^|\s)(?:from|mentions|to|domain|lang|since|until):/gi) || []).length;
+      parts.push(kw);
+      opCount += extraOps;
+    }
+
+    if (bsky.exact_phrase.trim()) {
+      const p = bsky.exact_phrase.trim().replace(/^"+|"+$/g, "");
+      parts.push(`"${p}"`);
+      opCount++;
+      chips.push({ key: "bsky_exact_phrase", label: `"${p}"` });
+    }
+
+    if (bsky.exclude_words.trim()) {
+      const toks = twSplitTokens(bsky.exclude_words);
+      if (toks.length) {
+        const expr = toks.map(t => {
+          const clean = t.text.replace(/^-+/, "");
+          return t.quoted || /\s/.test(clean) ? `-"${clean}"` : `-${clean}`;
+        }).join(" ");
+        parts.push(expr);
+        opCount += toks.length;
+        chips.push({ key: "bsky_exclude_words", label: `Exclude: ${expr}` });
+      }
+    }
+
+    if (bsky.hashtags.trim()) {
+      const tags = bsky.hashtags.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+      const expr = tags.map(t => {
+        const body = t.replace(/^#+/, "");
+        return body ? `#${body}` : "";
+      }).filter(Boolean).join(" ");
+      if (expr) {
+        parts.push(expr);
+        opCount += tags.length;
+        chips.push({ key: "bsky_hashtags", label: expr });
+      }
+    }
+
+    if (bsky.domain.trim()) {
+      const dom = bskySanitizeDomain(bsky.domain);
+      if (dom) {
+        const expr = `domain:${dom}`;
+        parts.push(expr);
+        opCount++;
+        chips.push({ key: "bsky_domain", label: expr });
+      }
+    }
+
+    if (bsky.exact_url.trim()) {
+      const u = bsky.exact_url.trim();
+      parts.push(u);
+      opCount++;
+      chips.push({ key: "bsky_exact_url", label: `URL: ${u.length > 34 ? u.slice(0, 34) + "…" : u}` });
+    }
+
+    if (bsky.lang.trim()) {
+      const expr = `lang:${bsky.lang.trim().toLowerCase()}`;
+      parts.push(expr);
+      opCount++;
+      chips.push({ key: "bsky_lang", label: expr });
+    }
+
+    if (bsky.from_me) {
+      parts.push("from:me");
+      opCount++;
+      chips.push({ key: "bsky_from", label: "from:me" });
+    } else if (bsky.from.trim()) {
+      const handle = bsky.from.trim().replace(/^@+/, "");
+      const expr = `from:${handle}`;
+      parts.push(expr);
+      opCount++;
+      chips.push({ key: "bsky_from", label: expr });
+    }
+
+    if (bsky.mentions_me) {
+      parts.push("mentions:me");
+      opCount++;
+      chips.push({ key: "bsky_mentions", label: "mentions:me" });
+    } else if (bsky.mentions.trim()) {
+      const handle = bsky.mentions.trim().replace(/^@+/, "");
+      const expr = `mentions:${handle}`;
+      parts.push(expr);
+      opCount++;
+      chips.push({ key: "bsky_mentions", label: expr });
+    }
+
+    if (bsky.to_me) {
+      parts.push("to:me");
+      opCount++;
+      chips.push({ key: "bsky_to", label: "to:me" });
+    } else if (bsky.to.trim()) {
+      const handle = bsky.to.trim().replace(/^@+/, "");
+      const expr = `to:${handle}`;
+      parts.push(expr);
+      opCount++;
+      chips.push({ key: "bsky_to", label: expr });
+    }
+
+    if (bsky.time_mode === "date") {
+      if (bsky.since.trim()) {
+        const expr = `since:${bsky.since.trim()}`;
+        parts.push(expr);
+        opCount++;
+        chips.push({ key: "bsky_since", label: expr });
+      }
+      if (bsky.until.trim()) {
+        const expr = `until:${bsky.until.trim()}`;
+        parts.push(expr);
+        opCount++;
+        chips.push({ key: "bsky_until", label: expr });
+      }
+      if (bsky.since && bsky.until && bsky.since > bsky.until) {
+        warnings.push("since: date is after until: date.");
+      }
+    } else if (bsky.time_mode === "iso") {
+      const fmtIso = raw => {
+        if (!raw) return "";
+        const [d, t] = raw.split("T");
+        if (!d || !t) return "";
+        const tFull = t.length === 5 ? `${t}:00` : t;
+        return `${d}T${tFull}.000Z`;
+      };
+      const sIso = fmtIso(bsky.since_iso);
+      const uIso = fmtIso(bsky.until_iso);
+      if (sIso) { parts.push(`since:${sIso}`); opCount++; chips.push({ key: "bsky_since_iso", label: `since:${sIso}` }); }
+      if (uIso) { parts.push(`until:${uIso}`); opCount++; chips.push({ key: "bsky_until_iso", label: `until:${uIso}` }); }
+      if (sIso && uIso && sIso > uIso) {
+        warnings.push("since: timestamp is after until: timestamp.");
+      }
+    }
+
+    const query = parts.join(" ").trim();
+    const url = `https://bsky.app/search?q=${encodeURIComponent(query)}`;
+    return {
+      url,
+      path: "bsky.app/search",
+      query,
+      opCount,
+      chips,
+      warnings,
+      filterCount: chips.length
+    };
+  }
+
+  function decodeBlueskyUrlOrQuery(raw) {
+    const t = raw.trim();
+    let q = t;
+    if (/^https?:\/\/(?:www\.)?bsky\.app\//i.test(t)) {
+      const u = new URL(t);
+      q = u.searchParams.get("q") || "";
+    }
+
+    const parsed = {
+      platform: "bluesky",
+      rawQuery: q,
+      operators: [],
+      remainingKeywords: []
+    };
+    const next = makeInitialBskyState();
+
+    const tokens = [];
+    let cur = "", inQ = false;
+    for (let i = 0; i < q.length; i++) {
+      const ch = q[i];
+      if (ch === '"') inQ = !inQ;
+      if (!inQ && /\s/.test(ch)) {
+        if (cur) { tokens.push(cur); cur = ""; }
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) tokens.push(cur);
+
+    const rem = [];
+    for (const tok of tokens) {
+      const m = tok.match(/^(from|mentions|to|domain|lang|since|until):(.+)$/i);
+      if (m) {
+        const op = m[1].toLowerCase();
+        const val = m[2].replace(/^"|"$/g, "");
+        parsed.operators.push({ operator: op, value: val });
+        if (op === "from") {
+          if (val.toLowerCase() === "me") next.from_me = true;
+          else next.from = val;
+        } else if (op === "mentions") {
+          if (val.toLowerCase() === "me") next.mentions_me = true;
+          else next.mentions = val;
+        } else if (op === "to") {
+          if (val.toLowerCase() === "me") next.to_me = true;
+          else next.to = val;
+        } else if (op === "domain") {
+          next.domain = val;
+        } else if (op === "lang") {
+          next.lang = val.toLowerCase();
+        } else if (op === "since" || op === "until") {
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)) {
+            next.time_mode = "iso";
+            next[op === "since" ? "since_iso" : "until_iso"] = val.slice(0, 19);
+          } else {
+            next.time_mode = "date";
+            next[op] = val;
+          }
+        }
+      } else if (/^https?:\/\//i.test(tok)) {
+        next.exact_url = tok;
+        parsed.operators.push({ operator: "exact_url", value: tok });
+      } else if (/^#[A-Za-z0-9_]+$/.test(tok)) {
+        next.hashtags = next.hashtags ? `${next.hashtags} ${tok}` : tok;
+        parsed.operators.push({ operator: "hashtag", value: tok });
       } else {
         rem.push(tok);
       }
@@ -3906,9 +4204,268 @@
     renderFiltersGrid(); updateAllUI();
   }
 
+  function bskyQuickEntitiesHtml(targetKey) {
+    const matches = loadEntities().filter(e => e.type === "bsky_user").slice(0, 6);
+    if (!matches.length) return "";
+    return `<div class="saved-quick-row">${matches.map(e =>
+      `<button type="button" class="quick-ent" data-bsky-qfill="${targetKey}" data-qid="${escHtml(e.id)}" title="${escHtml(e.id)}">${escHtml(e.label)}</button>`
+    ).join("")}</div>`;
+  }
+
+  function renderBlueskyTimeBody() {
+    if (bsky.time_mode === "none") {
+      return `<div class="hint-muted">All dates. Pick a mode above or click a quick preset below.</div>`;
+    }
+    if (bsky.time_mode === "date") {
+      return `
+        <div class="tw-grid-2">
+          <div>
+            <label class="field-label" for="bsky-since">Since (inclusive, UTC) — <code>since:YYYY-MM-DD</code></label>
+            <input type="date" class="field-input mono" id="bsky-since" value="${escHtml(bsky.since)}">
+          </div>
+          <div>
+            <label class="field-label" for="bsky-until">Until (exclusive, UTC) — <code>until:YYYY-MM-DD</code></label>
+            <input type="date" class="field-input mono" id="bsky-until" value="${escHtml(bsky.until)}">
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="tw-grid-2">
+        <div>
+          <label class="field-label" for="bsky-since-iso">Since UTC Timestamp — <code>since:...Z</code></label>
+          <input type="datetime-local" step="1" class="field-input mono" id="bsky-since-iso" value="${escHtml(bsky.since_iso)}">
+        </div>
+        <div>
+          <label class="field-label" for="bsky-until-iso">Until UTC Timestamp — <code>until:...Z</code></label>
+          <input type="datetime-local" step="1" class="field-input mono" id="bsky-until-iso" value="${escHtml(bsky.until_iso)}">
+        </div>
+      </div>`;
+  }
+
+  function renderBlueskyFiltersGrid() {
+    const grid = document.getElementById("filters-grid");
+    const contentActive = !!(bsky.exact_phrase || bsky.exclude_words || bsky.hashtags || bsky.domain || bsky.exact_url || bsky.lang);
+    const usersActive = !!(bsky.from_me || bsky.from || bsky.mentions_me || bsky.mentions || bsky.to_me || bsky.to);
+    const timeActive = bsky.time_mode !== "none" && !!(bsky.since || bsky.until || bsky.since_iso || bsky.until_iso);
+    const langOpts = BSKY_LANGUAGES.map(l => `<option value="${l.code}" ${bsky.lang === l.code ? "selected" : ""}>${escHtml(l.label)}</option>`).join("");
+    const customLangSelected = bsky.lang && !BSKY_LANGUAGES.some(l => l.code === bsky.lang);
+
+    grid.innerHTML = `
+      <!-- 1. CONTENT, LINKS & LANGUAGE -->
+      <div class="filter-card span-2 ${contentActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Post Content, Links &amp; Language</div>
+          <button type="button" class="fc-clear" data-bsky-clear-card="content">Clear</button>
+        </div>
+        <div class="tw-grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="bsky-exact-phrase">Exact Phrase (matches alt-text too)</label>
+            <input type="text" class="field-input" id="bsky-exact-phrase" value="${escHtml(bsky.exact_phrase)}" placeholder='e.g. hello world'>
+          </div>
+          <div>
+            <label class="field-label" for="bsky-exclude-words">Exclude Words / Phrases (<code>-</code>)</label>
+            <input type="text" class="field-input" id="bsky-exclude-words" value="${escHtml(bsky.exclude_words)}" placeholder='e.g. crypto "sponsored post"'>
+          </div>
+          <div>
+            <label class="field-label" for="bsky-hashtags">Hashtags (<code>#</code>)</label>
+            <input type="text" class="field-input mono" id="bsky-hashtags" value="${escHtml(bsky.hashtags)}" placeholder="e.g. #science #journosky">
+          </div>
+        </div>
+        <div class="tw-grid-3">
+          <div>
+            <label class="field-label" for="bsky-domain">Link Domain (<code>domain:</code>)</label>
+            <input type="text" class="field-input mono" id="bsky-domain" value="${escHtml(bsky.domain)}" placeholder="e.g. npr.org, bbc.com">
+          </div>
+          <div>
+            <label class="field-label" for="bsky-exact-url">Exact Shared URL</label>
+            <input type="text" class="field-input mono" id="bsky-exact-url" value="${escHtml(bsky.exact_url)}" placeholder="https://example.com/article">
+          </div>
+          <div>
+            <label class="field-label" for="bsky-lang">Language (<code>lang:</code>)</label>
+            <select class="field-select" id="bsky-lang">
+              ${langOpts}
+              ${customLangSelected ? `<option value="${escHtml(bsky.lang)}" selected>Custom (${escHtml(bsky.lang)})</option>` : ""}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. USERS & INTERACTIONS -->
+      <div class="filter-card span-2 ${usersActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Users &amp; Interactions</div>
+          <button type="button" class="fc-clear" data-bsky-clear-card="users">Clear</button>
+        </div>
+        <div class="tw-grid-3">
+          <div>
+            <label class="field-label" for="bsky-from">From User (<code>from:</code>)</label>
+            <div class="row-gap" style="gap:6px;">
+              <input type="text" class="field-input mono" id="bsky-from" value="${escHtml(bsky.from)}" placeholder="jay.bsky.team or URL" ${bsky.from_me ? "disabled" : ""} style="flex:1; min-width:0;">
+              <button type="button" class="choice-pill ${bsky.from_me ? "active" : ""}" id="bsky-btn-from-me" title="Posts by your logged-in account">me</button>
+              <button type="button" class="btn btn-sm" data-bsky-save="from" title="Bookmark handle">Save</button>
+            </div>
+            ${bskyQuickEntitiesHtml("from")}
+          </div>
+          <div>
+            <label class="field-label" for="bsky-mentions">Mentions User (<code>mentions:</code>)</label>
+            <div class="row-gap" style="gap:6px;">
+              <input type="text" class="field-input mono" id="bsky-mentions" value="${escHtml(bsky.mentions)}" placeholder="bsky.app or URL" ${bsky.mentions_me ? "disabled" : ""} style="flex:1; min-width:0;">
+              <button type="button" class="choice-pill ${bsky.mentions_me ? "active" : ""}" id="bsky-btn-mentions-me" title="Posts mentioning you">me</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="bsky-to">Replying To (<code>to:</code>)</label>
+            <div class="row-gap" style="gap:6px;">
+              <input type="text" class="field-input mono" id="bsky-to" value="${escHtml(bsky.to)}" placeholder="jay.bsky.team or URL" ${bsky.to_me ? "disabled" : ""} style="flex:1; min-width:0;">
+              <button type="button" class="choice-pill ${bsky.to_me ? "active" : ""}" id="bsky-btn-to-me" title="Replies to you">me</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DATE RANGE (UTC) -->
+      <div class="filter-card span-2 ${timeActive ? "is-active" : ""}">
+        <div class="fc-head">
+          <div class="fc-title"><span class="fc-dot"></span>Date Range (UTC)</div>
+          <button type="button" class="fc-clear" data-bsky-clear-card="time">Clear</button>
+        </div>
+        <div class="tw-time-tabs" role="group" aria-label="Bluesky time mode">
+          <button type="button" class="mode-tab ${bsky.time_mode === "none" ? "active" : ""}" data-bsky-tmode="none">Any</button>
+          <button type="button" class="mode-tab ${bsky.time_mode === "date" ? "active" : ""}" data-bsky-tmode="date">Date (since/until)</button>
+          <button type="button" class="mode-tab ${bsky.time_mode === "iso" ? "active" : ""}" data-bsky-tmode="iso">Exact UTC Timestamp</button>
+        </div>
+        <div id="bsky-time-body">${renderBlueskyTimeBody()}</div>
+        <div class="preset-strip">
+          <button type="button" class="preset-btn" data-bsky-tpreset="today">Today</button>
+          <button type="button" class="preset-btn" data-bsky-tpreset="7d">Last 7 days</button>
+          <button type="button" class="preset-btn" data-bsky-tpreset="30d">Last 30 days</button>
+          <button type="button" class="preset-btn" data-bsky-tpreset="thisyear">This year</button>
+        </div>
+      </div>`;
+
+    bindBlueskyFilterEvents();
+  }
+
+  function bindBlueskyFilterEvents() {
+    const bindInput = (id, key, transform) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        let v = el.value;
+        if (transform) {
+          const next = transform(v);
+          if (next !== null && next !== undefined && next !== v) { el.value = next; v = next; }
+        }
+        bsky[key] = v;
+        updateAllUI();
+      });
+    };
+    const bindSelect = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => { bsky[key] = el.value; updateAllUI(); });
+    };
+    const extractBsky = v => {
+      if (/bsky\.app\/profile\//i.test(v)) {
+        const h = bskyExtractHandle(v);
+        if (h) { showToast(`Extracted ${h}`); return h; }
+      }
+      return v;
+    };
+
+    bindInput("bsky-exact-phrase", "exact_phrase");
+    bindInput("bsky-exclude-words", "exclude_words");
+    bindInput("bsky-hashtags", "hashtags");
+    bindInput("bsky-domain", "domain");
+    bindInput("bsky-exact-url", "exact_url");
+    bindSelect("bsky-lang", "lang");
+    bindInput("bsky-from", "from", extractBsky);
+    bindInput("bsky-mentions", "mentions", extractBsky);
+    bindInput("bsky-to", "to", extractBsky);
+    bindInput("bsky-since", "since");
+    bindInput("bsky-until", "until");
+    bindInput("bsky-since-iso", "since_iso");
+    bindInput("bsky-until-iso", "until_iso");
+
+    const bindMe = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => { bsky[key] = !bsky[key]; renderFiltersGrid(); updateAllUI(); });
+    };
+    bindMe("bsky-btn-from-me", "from_me");
+    bindMe("bsky-btn-mentions-me", "mentions_me");
+    bindMe("bsky-btn-to-me", "to_me");
+
+    document.querySelectorAll("[data-bsky-tmode]").forEach(b => {
+      b.addEventListener("click", () => { bsky.time_mode = b.getAttribute("data-bsky-tmode"); renderFiltersGrid(); updateAllUI(); });
+    });
+    document.querySelectorAll("[data-bsky-tpreset]").forEach(b => {
+      b.addEventListener("click", () => {
+        const p = b.getAttribute("data-bsky-tpreset");
+        const today = new Date();
+        bsky.time_mode = "date";
+        bsky.until = "";
+        if (p === "today") bsky.since = fmtYMD(today);
+        else if (p === "7d") { const s = new Date(today); s.setDate(s.getDate() - 7); bsky.since = fmtYMD(s); }
+        else if (p === "30d") { const s = new Date(today); s.setDate(s.getDate() - 30); bsky.since = fmtYMD(s); }
+        else if (p === "thisyear") bsky.since = `${today.getFullYear()}-01-01`;
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+
+    document.querySelectorAll("[data-bsky-qfill]").forEach(b => {
+      b.addEventListener("click", () => {
+        const key = b.getAttribute("data-bsky-qfill");
+        bsky[key] = b.getAttribute("data-qid");
+        if (key === "from") bsky.from_me = false;
+        renderFiltersGrid(); updateAllUI();
+      });
+    });
+    document.querySelectorAll("[data-bsky-save]").forEach(b => {
+      b.addEventListener("click", () => {
+        const field = b.getAttribute("data-bsky-save");
+        const val = (bsky[field] || "").trim().replace(/^@+/, "");
+        if (!val) return showToast("Enter a Bluesky handle first");
+        document.getElementById("ent-id").value = val;
+        document.getElementById("ent-type").value = "bsky_user";
+        openDrawer("entities");
+        document.getElementById("ent-label").focus();
+      });
+    });
+    document.querySelectorAll("[data-bsky-clear-card]").forEach(b => {
+      b.addEventListener("click", () => clearBlueskyCard(b.getAttribute("data-bsky-clear-card")));
+    });
+  }
+
+  function clearBlueskyCard(card) {
+    if (card === "content") {
+      bsky.exact_phrase = ""; bsky.exclude_words = ""; bsky.hashtags = "";
+      bsky.domain = ""; bsky.exact_url = ""; bsky.lang = "";
+    } else if (card === "users") {
+      bsky.from = ""; bsky.from_me = false; bsky.mentions = ""; bsky.mentions_me = false; bsky.to = ""; bsky.to_me = false;
+    } else if (card === "time") {
+      bsky.time_mode = "none"; bsky.since = ""; bsky.until = ""; bsky.since_iso = ""; bsky.until_iso = "";
+    }
+    renderFiltersGrid(); updateAllUI();
+  }
+
+  function clearBlueskyChip(key) {
+    if (key === "bsky_from") { bsky.from = ""; bsky.from_me = false; }
+    else if (key === "bsky_mentions") { bsky.mentions = ""; bsky.mentions_me = false; }
+    else if (key === "bsky_to") { bsky.to = ""; bsky.to_me = false; }
+    else {
+      const prop = key.replace(/^bsky_/, "");
+      if (prop in bsky) bsky[prop] = "";
+    }
+    renderFiltersGrid(); updateAllUI();
+  }
+
   function renderFiltersGrid() {
     if (currentPlatform === "twitter") {
       renderTwitterFiltersGrid();
+      return;
+    }
+    if (currentPlatform === "bluesky") {
+      renderBlueskyFiltersGrid();
       return;
     }
     const grid = document.getElementById("filters-grid");
@@ -4447,6 +5004,10 @@
       clearTwitterChip(key);
       return;
     }
+    if (key.startsWith("bsky_")) {
+      clearBlueskyChip(key);
+      return;
+    }
     if (key === "post_toggles") { state.chrono_sort = false; state.interacted_posts = false; }
     else if (key === "chrono_sort") state.chrono_sort = false;
     else if (key === "interacted_posts") state.interacted_posts = false;
@@ -4468,13 +5029,14 @@
 
   function updateAllUI() {
     const isTw = currentPlatform === "twitter";
-    const out = isTw ? generateTwitterOutput() : generateOutput();
-    const curKw = isTw ? tw.keyword : state.keyword;
+    const isBsky = currentPlatform === "bluesky";
+    const out = isTw ? generateTwitterOutput() : (isBsky ? generateBlueskyOutput() : generateOutput());
+    const curKw = isTw ? tw.keyword : (isBsky ? bsky.keyword : state.keyword);
 
     document.getElementById("ep-path-hint").textContent = out.path;
     const openBtn = document.getElementById("btn-open-fb");
     openBtn.href = out.url;
-    openBtn.textContent = isTw ? "Search X / Twitter ↗" : "Search Facebook ↗";
+    openBtn.textContent = isTw ? "Search X / Twitter ↗" : (isBsky ? "Search Bluesky ↗" : "Search Facebook ↗");
     document.getElementById("btn-clear-kw").classList.toggle("hidden", !curKw);
     document.getElementById("btn-quote-kw").classList.toggle("active", isQuoted(curKw));
     document.getElementById("btn-reset-all").classList.toggle("hidden", !curKw && out.filterCount === 0);
@@ -4499,18 +5061,23 @@
       warnEl.classList.add("hidden");
     }
 
-    if (isTw) {
+    if (isTw || isBsky) {
       const prevEl = document.getElementById("tw-query-preview");
       if (out.query) prevEl.textContent = out.query;
-      else prevEl.innerHTML = `<span class="query-preview-empty">Enter keywords or select operators below to build a Twitter/X query…</span>`;
+      else prevEl.innerHTML = `<span class="query-preview-empty">Enter keywords or select operators below to build a ${isBsky ? "Bluesky" : "Twitter/X"} query…</span>`;
       const opEl = document.getElementById("tw-op-counter");
       opEl.textContent = `${out.opCount} op${out.opCount === 1 ? "" : "s"}`;
-      opEl.classList.toggle("is-warn", out.opCount > 22);
+      opEl.classList.toggle("is-warn", isTw && out.opCount > 22);
 
       document.getElementById("inspector-summary").textContent =
         `Inspect Query • ${out.path} • ${out.opCount} operator${out.opCount === 1 ? "" : "s"}`;
-      document.getElementById("out-tw-url").textContent = out.url;
-      document.getElementById("out-tw-query").textContent = out.query || "(empty query)";
+      if (isTw) {
+        document.getElementById("out-tw-url").textContent = out.url;
+        document.getElementById("out-tw-query").textContent = out.query || "(empty query)";
+      } else {
+        document.getElementById("out-bsky-url").textContent = out.url;
+        document.getElementById("out-bsky-query").textContent = out.query || "(empty query)";
+      }
     } else {
       const isModern = state.url_format === "modern";
       const pretty = document.getElementById("chk-pretty-json").checked;
@@ -4577,7 +5144,11 @@
     wrap.querySelectorAll("[data-use-ent]").forEach(b => {
       b.onclick = () => {
         const ent = list[Number(b.getAttribute("data-use-ent"))];
-        if (ent.type === "tw_user" || ent.type === "tw_list" || ent.type === "tw_place") {
+        if (ent.type === "bsky_user") {
+          if (currentPlatform !== "bluesky") switchPlatform("bluesky");
+          bsky.from_me = false;
+          bsky.from = ent.id.replace(/^@+/, "");
+        } else if (ent.type === "tw_user" || ent.type === "tw_list" || ent.type === "tw_place") {
           if (currentPlatform !== "twitter") switchPlatform("twitter");
           if (ent.type === "tw_user") tw.from = ent.id.replace(/^@+/, "");
           else if (ent.type === "tw_list") tw.list = ent.id;
@@ -4613,12 +5184,13 @@
 
   function appendLog() {
     const isTw = currentPlatform === "twitter";
-    const out = isTw ? generateTwitterOutput() : generateOutput();
+    const isBsky = currentPlatform === "bluesky";
+    const out = isTw ? generateTwitterOutput() : (isBsky ? generateBlueskyOutput() : generateOutput());
     const list = loadLog();
     list.unshift({
       timestamp_utc: new Date().toISOString(),
       endpoint: out.path,
-      keyword: isTw ? out.query : state.keyword.trim(),
+      keyword: (isTw || isBsky) ? out.query : state.keyword.trim(),
       filters: out.chips.map(c => c.label).join("; ") || "None",
       url: out.url
     });
@@ -4780,27 +5352,33 @@
   }
 
   function switchPlatform(platform) {
-    currentPlatform = platform === "twitter" ? "twitter" : "facebook";
+    currentPlatform = platform === "twitter" ? "twitter" : (platform === "bluesky" ? "bluesky" : "facebook");
+    const isFb = currentPlatform === "facebook";
     const isTw = currentPlatform === "twitter";
+    const isBsky = currentPlatform === "bluesky";
     localStorage.setItem(STORAGE_PLATFORM, currentPlatform);
 
-    document.getElementById("brand-name").textContent = isTw ? "X-OSINT" : "FB-OSINT";
+    document.getElementById("brand-name").textContent = isTw ? "X-OSINT" : (isBsky ? "BSKY-OSINT" : "FB-OSINT");
     document.querySelectorAll(".platform-btn").forEach(b => {
       const act = b.getAttribute("data-platform") === currentPlatform;
       b.classList.toggle("active", act);
       b.setAttribute("aria-selected", act ? "true" : "false");
     });
 
-    document.getElementById("fb-ep-pills").classList.toggle("hidden", isTw);
+    document.getElementById("fb-ep-pills").classList.toggle("hidden", !isFb);
     document.getElementById("tw-ep-pills").classList.toggle("hidden", !isTw);
-    document.getElementById("tw-query-bar").classList.toggle("hidden", !isTw);
-    document.getElementById("fb-inspector-pane").classList.toggle("hidden", isTw);
+    document.getElementById("bsky-ep-pills").classList.toggle("hidden", !isBsky);
+    document.getElementById("tw-query-bar").classList.toggle("hidden", isFb);
+    document.getElementById("fb-inspector-pane").classList.toggle("hidden", !isFb);
     document.getElementById("tw-inspector-pane").classList.toggle("hidden", !isTw);
+    document.getElementById("bsky-inspector-pane").classList.toggle("hidden", !isBsky);
 
-    kwInput.value = isTw ? tw.keyword : state.keyword;
+    kwInput.value = isTw ? tw.keyword : (isBsky ? bsky.keyword : state.keyword);
     kwInput.placeholder = isTw
       ? 'Keywords or boolean query (e.g. (puppy OR kitten) (sweet OR cute), or raw operators)...'
-      : 'Search keywords (e.g. arakan army, checkpoint, or non-Latin text)...';
+      : (isBsky
+        ? 'Search Bluesky keywords or operators (e.g. climate, "hello world")...'
+        : 'Search keywords (e.g. arakan army, checkpoint, or non-Latin text)...');
 
     renderFiltersGrid();
     updateAllUI();
@@ -4815,6 +5393,11 @@
   }
 
   function resetAllState() {
+    if (currentPlatform === "bluesky") {
+      bsky = makeInitialBskyState();
+      document.getElementById("input-keyword").value = "";
+      return;
+    }
     if (currentPlatform === "twitter") {
       const host = tw.host;
       const useExcl = tw.use_exclude_alias;
@@ -4839,8 +5422,8 @@
   }
 
   function launchSearch(e) {
-    if (currentPlatform === "twitter") {
-      const out = generateTwitterOutput();
+    if (currentPlatform === "twitter" || currentPlatform === "bluesky") {
+      const out = currentPlatform === "twitter" ? generateTwitterOutput() : generateBlueskyOutput();
       if (!out.query) {
         if (e) e.preventDefault();
         kwInput.focus();
@@ -4870,6 +5453,7 @@
   const kwInput = document.getElementById("input-keyword");
   kwInput.addEventListener("input", () => {
     if (currentPlatform === "twitter") tw.keyword = kwInput.value;
+    else if (currentPlatform === "bluesky") bsky.keyword = kwInput.value;
     else state.keyword = kwInput.value;
     updateAllUI();
   });
@@ -4877,17 +5461,19 @@
     if (e.key === "Enter") { e.preventDefault(); launchSearch(); }
   });
   document.getElementById("btn-quote-kw").addEventListener("click", () => {
-    const cur = currentPlatform === "twitter" ? tw.keyword : state.keyword;
+    const cur = currentPlatform === "twitter" ? tw.keyword : (currentPlatform === "bluesky" ? bsky.keyword : state.keyword);
     const t = cur.trim();
     if (!t) { kwInput.focus(); return showToast("Type a phrase to wrap in quotes"); }
     const next = isQuoted(t) ? t.slice(1, -1) : `"${t}"`;
     if (currentPlatform === "twitter") tw.keyword = next;
+    else if (currentPlatform === "bluesky") bsky.keyword = next;
     else state.keyword = next;
     kwInput.value = next;
     updateAllUI();
   });
   document.getElementById("btn-clear-kw").addEventListener("click", () => {
     if (currentPlatform === "twitter") tw.keyword = "";
+    else if (currentPlatform === "bluesky") bsky.keyword = "";
     else state.keyword = "";
     kwInput.value = ""; kwInput.focus(); updateAllUI();
   });
@@ -4898,7 +5484,9 @@
   // Main CTAs
   document.getElementById("btn-open-fb").addEventListener("click", launchSearch);
   document.getElementById("btn-copy-url").addEventListener("click", () => {
-    const url = currentPlatform === "twitter" ? generateTwitterOutput().url : generateOutput().url;
+    const url = currentPlatform === "twitter"
+      ? generateTwitterOutput().url
+      : (currentPlatform === "bluesky" ? generateBlueskyOutput().url : generateOutput().url);
     copyText(url, "Search URL copied");
   });
   document.getElementById("btn-copy-url-2").addEventListener("click", () => copyText(generateOutput().url, "Search URL copied"));
@@ -4909,9 +5497,10 @@
     copyText(b, "Base64 copied");
   });
   document.getElementById("btn-copy-tw-query").addEventListener("click", () => {
-    const q = generateTwitterOutput().query;
+    const isBsky = currentPlatform === "bluesky";
+    const q = isBsky ? generateBlueskyOutput().query : generateTwitterOutput().query;
     if (!q) return showToast("No query to copy");
-    copyText(q, "Twitter query copied");
+    copyText(q, isBsky ? "Bluesky query copied" : "Twitter query copied");
   });
   document.getElementById("btn-copy-tw-query-2").addEventListener("click", () => {
     const q = generateTwitterOutput().query;
@@ -4919,6 +5508,12 @@
     copyText(q, "Twitter query copied");
   });
   document.getElementById("btn-copy-tw-url-2").addEventListener("click", () => copyText(generateTwitterOutput().url, "Search URL copied"));
+  document.getElementById("btn-copy-bsky-query-2").addEventListener("click", () => {
+    const q = generateBlueskyOutput().query;
+    if (!q) return showToast("No query to copy");
+    copyText(q, "Bluesky query copied");
+  });
+  document.getElementById("btn-copy-bsky-url-2").addEventListener("click", () => copyText(generateBlueskyOutput().url, "Search URL copied"));
   document.getElementById("btn-log-query").addEventListener("click", () => { appendLog(); showToast("Saved to Audit Log"); });
 
   // Inspector toggle & format
@@ -4954,6 +5549,9 @@
     if (/facebook\.com/i.test(v)) {
       const id = extractSingleUid(v);
       if (id) { e.target.value = id; showToast(`Extracted ID ${id}`); }
+    } else if (/bsky\.app\/profile\//i.test(v)) {
+      const h = bskyExtractHandle(v);
+      if (h) { e.target.value = h; document.getElementById("ent-type").value = "bsky_user"; showToast(`Extracted ${h}`); }
     } else if (/(?:twitter\.com|x\.com)\//i.test(v)) {
       const l = twExtractList(v);
       if (l) { e.target.value = l; document.getElementById("ent-type").value = "tw_list"; showToast(`Extracted list:${l}`); return; }
@@ -4993,10 +5591,37 @@
     r.readAsText(f); e.target.value = "";
   });
 
-  // Unified Decoder (Facebook URL/Base64 + Twitter/X URL/Query)
+  // Unified Decoder (Facebook URL/Base64 + Twitter/X URL/Query + Bluesky URL/Query)
   function runDecode(andLoad) {
     const raw = document.getElementById("decoder-input").value.trim();
-    if (!raw) return showToast("Paste a Facebook or Twitter/X search URL first");
+    if (!raw) return showToast("Paste a Facebook, Twitter/X, or Bluesky search URL first");
+
+    const isBskyInput =
+      /^https?:\/\/(?:www\.)?bsky\.app\//i.test(raw) ||
+      (!/^https?:\/\//i.test(raw) && /\b(?:mentions|domain):/i.test(raw));
+
+    if (isBskyInput) {
+      try {
+        const res = decodeBlueskyUrlOrQuery(raw);
+        document.getElementById("decoder-result-wrap").classList.remove("hidden");
+        document.getElementById("decoder-output").textContent = JSON.stringify({
+          platform: "bluesky",
+          rawQuery: res.rawQuery,
+          operators: res.operators,
+          remainingKeywords: res.remainingKeywords
+        }, null, 2);
+        if (andLoad) {
+          bsky = res.state;
+          switchPlatform("bluesky");
+          closeDrawer();
+          showToast("Loaded Bluesky query");
+        }
+      } catch (err) {
+        showToast("Decode failed: " + err.message);
+      }
+      return;
+    }
+
     const isTwInput =
       /^https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\//i.test(raw) ||
       (!/^https?:\/\//i.test(raw) && !/^[A-Za-z0-9+/=_-]{20,}$/.test(raw) && /(?:from|to|list|filter|include|exclude|since|until|min_faves|min_retweets|min_replies|lang|url|near|geocode|place|source|card_name|conversation_id|quoted_tweet_id):/i.test(raw));
@@ -5182,9 +5807,11 @@
   renderLogDrawer();
   const initPlatform = (location.hash === "#twitter" || location.hash === "#x")
     ? "twitter"
-    : (location.hash === "#facebook" || location.hash === "#fb")
-      ? "facebook"
-      : (localStorage.getItem(STORAGE_PLATFORM) || "facebook");
+    : (location.hash === "#bluesky" || location.hash === "#bsky")
+      ? "bluesky"
+      : (location.hash === "#facebook" || location.hash === "#fb")
+        ? "facebook"
+        : (localStorage.getItem(STORAGE_PLATFORM) || "facebook");
   switchPlatform(initPlatform);
 })();
 </script>
